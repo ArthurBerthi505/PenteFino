@@ -1,0 +1,35 @@
+"""Conexão com o banco (PostgreSQL em produção, SQLite para desenvolver e testar)."""
+
+from typing import Any
+
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
+
+SessionFactory = sessionmaker[Session]
+
+
+def normalize_url(url: str) -> str:
+    """Aceita o `postgres://` que os provedores entregam e usa o psycopg 3."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url.removeprefix(prefix)
+    return url
+
+
+def make_engine(url: str) -> Engine:
+    url = normalize_url(url)
+    if not url.startswith("sqlite"):
+        return create_engine(url, pool_pre_ping=True)
+
+    engine = create_engine(url, connect_args={"check_same_thread": False})
+
+    @event.listens_for(engine, "connect")
+    def enforce_foreign_keys(connection: Any, record: Any) -> None:
+        # Sem isto o SQLite não apaga em cascata, e excluir a conta deixaria dados para trás.
+        connection.execute("PRAGMA foreign_keys=ON")
+
+    return engine
+
+
+def make_session_factory(url: str) -> SessionFactory:
+    return sessionmaker(make_engine(url), expire_on_commit=False)

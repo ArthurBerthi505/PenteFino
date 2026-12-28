@@ -4,10 +4,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
-from fake_secrets import FAKE
-from git_helpers import commit, git
 from typer.testing import CliRunner
 
+from fake_secrets import FAKE
+from git_helpers import commit, git
 from pentefino.cli import app
 from pentefino.core import engine, git_history
 from pentefino.core.models import Finding

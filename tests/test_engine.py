@@ -1,8 +1,8 @@
 from pathlib import Path
 
 import pytest
-from fake_secrets import FAKE
 
+from fake_secrets import FAKE
 from pentefino.core import engine
 
 TOKEN = FAKE["github_token"]

@@ -9,3 +9,8 @@ coverage.xml
 .pytest_cache/
 .ruff_cache/
 .env
+*.db
+.env.*
+!.env.example
+.next/
+node_modules/

@@ -24,10 +24,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev]" -e "./server[dev]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
       - run: pytest --cov=pentefino --cov-report=term-missing --cov-fail-under=80
+      - name: Tipos da plataforma
+        working-directory: server
+        run: mypy
+      - name: Testes da plataforma
+        working-directory: server
+        run: pytest --cov=pentefino_server --cov-report=term-missing --cov-fail-under=80
       - name: PenteFino analisa o próprio repositório
         run: pentefino scan .
