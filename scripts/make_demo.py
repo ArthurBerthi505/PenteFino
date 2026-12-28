@@ -56,9 +56,7 @@ def sample_project(folder: Path) -> None:
         encoding="utf-8",
     )
     (folder / "painel.js").write_text(
-        "export function mostrar(el, usuario) {\n"
-        "  el.innerHTML = `<b>${usuario.nome}</b>`\n"
-        "}\n",
+        "export function mostrar(el, usuario) {\n  el.innerHTML = `<b>${usuario.nome}</b>`\n}\n",
         encoding="utf-8",
     )
 
