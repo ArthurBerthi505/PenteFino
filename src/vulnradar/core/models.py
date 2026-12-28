@@ -50,21 +50,30 @@ class Finding:
     """Falso quando o achado só existe no histórico, não nos arquivos atuais."""
     fingerprint: str = field(default="", repr=False, compare=False)
     """Hash do valor, só para reconhecer o mesmo segredo. Não sai em nenhum relatório."""
+    anchor: str = field(default="", repr=False, compare=False)
+    """Onde o achado está (arquivo e nome), quando o `id` não pode vir do valor."""
 
     @property
     def id(self) -> str:
-        """Código usado no `.vulnradarignore`.
+        """Código usado no `.vulnradarignore`, que é um arquivo versionado.
 
-        Vem da regra e do valor encontrado, então continua o mesmo se a linha ou o arquivo mudar.
-        O código vai parar em um arquivo versionado: isso é seguro para chaves longas e aleatórias,
-        mas precisa ser revisto antes de detectar senhas fracas, que um hash permite adivinhar.
+        Para chaves longas e aleatórias vem do valor, e continua o mesmo se o arquivo mudar. Para
+        o que pode ser uma senha fraca vem do `anchor`: um hash do valor permitiria adivinhá-la.
         """
-        basis = self.fingerprint or f"{self.path}:{self.line}"
+        return self._digest(self.anchor or self.fingerprint)
+
+    @property
+    def key(self) -> str:
+        """Distingue um valor de outro durante a análise. Nunca vai para relatório ou arquivo."""
+        return self._digest(self.fingerprint)
+
+    def _digest(self, basis: str) -> str:
+        basis = basis or f"{self.path}:{self.line}"
         return hashlib.sha256(f"{self.rule_id}:{basis}".encode()).hexdigest()[:16]
 
     def to_dict(self) -> dict[str, object]:
         data = {"id": self.id, **asdict(self), "severity": self.severity.name.lower()}
-        del data["fingerprint"]
+        del data["fingerprint"], data["anchor"]
         return data
 
 

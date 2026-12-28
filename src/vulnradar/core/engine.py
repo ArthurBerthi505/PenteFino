@@ -79,7 +79,7 @@ def scan(
 
     # Separa os ignorados antes de juntar o histórico, para que um caminho ignorado não
     # esconda o mesmo segredo em outro lugar.
-    ignored = {(f.id, f.path): f for f in result.findings if rules.matches(f)}
+    ignored = {(f.key, f.path): f for f in result.findings if rules.matches(f)}
     result.findings = [f for f in result.findings if not rules.matches(f)]
 
     if history and root.is_dir():
@@ -144,16 +144,16 @@ def _scan_history(
                         current=False,
                     )
                     if rules.matches(old):
-                        ignored.setdefault((old.id, old.path), old)
+                        ignored.setdefault((old.key, old.path), old)
                     else:
-                        leaked.setdefault(old.id, old)
+                        leaked.setdefault(old.key, old)
         result.commits_scanned = past.commits
     except git_history.HistoryUnavailableError as error:
         result.warnings.append(f"Histórico Git não analisado: {error}.")
 
-    present = {finding.id for finding in result.findings}
+    present = {finding.key for finding in result.findings}
     for index, finding in enumerate(result.findings):
-        if origin := leaked.get(finding.id):
+        if origin := leaked.get(finding.key):
             result.findings[index] = replace(
                 finding, commit=origin.commit, commit_date=origin.commit_date
             )

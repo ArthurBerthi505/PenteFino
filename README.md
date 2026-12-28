@@ -62,6 +62,20 @@ consultar.
 As respostas ficam em cache por 24 horas, em `%LOCALAPPDATA%\vulnradar` no Windows ou
 `~/.cache/vulnradar` nos demais. `VULNRADAR_CACHE_DIR` muda o lugar.
 
+## Segredos sem formato conhecido
+
+Além das chaves de cada provedor, o VulnRadar aponta valores atribuídos a nomes como `password`,
+`senha`, `secret`, `token` e `api_key`, quando o valor parece real: pelo menos 8 caracteres, sem
+espaços, com algum dígito ou símbolo e [entropia](https://pt.wikipedia.org/wiki/Entropia_da_informa%C3%A7%C3%A3o)
+de 3 bits ou mais. Sem aspas, só em arquivos de configuração (`.env`, `.ini`, `.yaml` e afins).
+
+Por ser um palpite, a gravidade é alta, e não crítica: não muda o código de saída. O relatório não
+mostra nenhum caractere do valor, e o `id` desses achados vem do arquivo e do nome, não do valor,
+para que o `.vulnradarignore` não permita adivinhar uma senha. Por isso, ignorar um deles ignora
+também um valor novo com o mesmo nome, no mesmo arquivo.
+
+Ficam de fora senhas só com letras, frases com espaços e senhas dentro de URLs de conexão.
+
 ## Histórico do Git
 
 Em um repositório Git, o VulnRadar também procura em todas as versões já commitadas, em todos os
@@ -91,6 +105,8 @@ id:3f2a9c1d8e7b6a5f  # chave de teste, já revogada
 - Um **caminho** ignorado vale para os arquivos atuais e também para o histórico. Cuidado com o
   `.env`: ignorar o caminho também esconde um `.env` que tenha sido commitado no passado.
 - Um **id** vale para aquele segredo onde quer que ele apareça, mesmo que mude de linha ou arquivo.
+  A exceção são os [segredos sem formato conhecido](#segredos-sem-formato-conhecido), em que o
+  `id` vale para aquele nome naquele arquivo.
 - O relatório sempre diz quantos achados foram ignorados. `--no-ignore` mostra todos.
 
 Um segredo de verdade não deve ser ignorado: revogue antes.
@@ -104,8 +120,7 @@ Um segredo de verdade não deve ser ignorado: revogue antes.
 
 ## Limitações atuais
 
-Ainda falta, na Fase 1, a detecção de segredos genéricos por entropia. Os arquivos `uv.lock`,
-`poetry.lock` e `yarn.lock` ainda não são lidos. Um relatório sem achados não significa que o
+Os arquivos `uv.lock`, `poetry.lock` e `yarn.lock` ainda não são lidos. Um relatório sem achados não significa que o
 projeto está seguro.
 
 ## Desenvolvimento
