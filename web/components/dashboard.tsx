@@ -84,6 +84,9 @@ export function Dashboard() {
       </section>
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Sites</h2>
+        <p className="text-sm text-muted">
+          Só sites que você administra: antes da análise, você publica neles uma prova.
+        </p>
         {sites.map((site) => (
           <TargetCard
             key={site.id}
