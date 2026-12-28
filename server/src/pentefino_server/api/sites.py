@@ -82,7 +82,8 @@ def verify(identifier: int, app: AppServices, db: Database, user: CurrentUser) -
     if not found:
         raise HTTPException(
             422,
-            "a prova não foi encontrada. Um registro DNS pode levar alguns minutos para aparecer",
+            f"a prova não foi encontrada em {site.host}. Só dá para verificar um site que você "
+            "administra. Se for seu, um registro DNS pode levar alguns minutos para aparecer",
         )
     site.verified_at = now()
     db.commit()

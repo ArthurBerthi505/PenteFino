@@ -4,7 +4,10 @@ import type { Site } from "@/lib/api";
 export function SiteProof({ site, onVerify }: { site: Site; onVerify: () => void }) {
   return (
     <div className="space-y-2 text-sm">
-      <p>Para analisar, prove que o domínio é seu de uma destas formas:</p>
+      <p>
+        Só dá para analisar um site que você administra: sites de outras pessoas, como youtube.com,
+        não passam. Prove que o domínio é seu de uma destas formas:
+      </p>
       <p>
         <strong>DNS:</strong> crie um registro TXT com o nome e o valor abaixo.
       </p>
