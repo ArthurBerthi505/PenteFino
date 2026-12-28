@@ -103,6 +103,8 @@ class ScanResult:
     """`None` quando nenhuma dependência foi conferida."""
     incomplete: bool = False
     """Uma verificação pedida não pôde ser feita: a falta de achados não quer dizer nada."""
+    url: str | None = None
+    """Endereço conferido, quando o alvo é um site."""
 
     @property
     def has_critical(self) -> bool:
@@ -110,6 +112,7 @@ class ScanResult:
 
     def to_dict(self) -> dict[str, object]:
         return {
+            "url": self.url,
             "files_scanned": self.files_scanned,
             "commits_scanned": self.commits_scanned,
             "dependencies_checked": self.dependencies_checked,

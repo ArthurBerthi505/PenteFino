@@ -66,7 +66,7 @@ def scan(
     else:
         active = list(scanners)
     result = ScanResult()
-    rules = _load_rules(root, result) if ignore else NO_RULES
+    rules = load_ignore_rules(root, result) if ignore else NO_RULES
     large_names = frozenset[str]().union(*(scanner.large_file_names for scanner in active))
 
     for path in _walk(root, result.skipped):
@@ -98,7 +98,8 @@ def scan(
     return result
 
 
-def _load_rules(root: Path, result: ScanResult) -> IgnoreRules:
+def load_ignore_rules(root: Path, result: ScanResult) -> IgnoreRules:
+    """Lê o `.pentefinoignore` da pasta (ou da pasta do arquivo) analisada."""
     folder = root if root.is_dir() else root.parent
     path = folder / IGNORE_FILE
     if not path.exists() and not path.is_symlink():

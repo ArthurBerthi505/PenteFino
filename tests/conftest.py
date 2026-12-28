@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fake_secrets import FAKE
 
-from pentefino.core import osv
+from pentefino.core import fetch, osv
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -19,6 +19,7 @@ def no_network(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPat
 
     monkeypatch.setenv("PENTEFINO_CACHE_DIR", str(tmp_path_factory.mktemp("cache")))
     monkeypatch.setattr(osv, "default_transport", lambda: httpx.MockTransport(refuse))
+    monkeypatch.setattr(fetch, "default_transport", lambda: httpx.MockTransport(refuse))
 
 
 def render_fixture(name: str, destination: Path) -> Path:
