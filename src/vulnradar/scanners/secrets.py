@@ -1,4 +1,4 @@
-"""Detecção de segredos por formato conhecido de cada provedor."""
+"""Detecção de segredos: por formato conhecido de cada provedor e, no resto, por entropia."""
 
 import hashlib
 import re
@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from vulnradar.core.models import Finding, Severity
 from vulnradar.scanners.base import BaseScanner, SourceFile
+from vulnradar.scanners.generic import GENERIC_RULE_ID, find_generic
 
 Validator = Callable[[re.Match[str]], bool]
 
@@ -187,8 +188,11 @@ class SecretsScanner(BaseScanner):
 
     def scan_file(self, file: SourceFile) -> Iterator[Finding]:
         newlines = [match.start() for match in re.finditer("\n", file.content)]
+        # Trechos com formato de provedor, mesmo os descartados, não voltam como genéricos.
+        taken: list[tuple[int, int]] = []
         for rule in self.rules:
             for match in rule.pattern.finditer(file.content):
+                taken.append(match.span("secret" if "secret" in match.re.groupindex else 0))
                 if rule.validator is not None and not rule.validator(match):
                     continue
                 yield Finding(
@@ -202,3 +206,24 @@ class SecretsScanner(BaseScanner):
                     remediation=rule.remediation,
                     fingerprint=_fingerprint(match),
                 )
+
+        for found in find_generic(file.path, file.content, taken):
+            yield Finding(
+                rule_id=GENERIC_RULE_ID,
+                title="Possível segredo no código",
+                # Alta, não crítica: é um palpite, e um palpite não deve barrar o CI.
+                severity=Severity.HIGH,
+                path=file.path,
+                line=bisect_right(newlines, found.start) + 1,
+                # Nenhum caractere do valor: numa senha curta, o final já entrega muito.
+                snippet=f"{found.name} = ****",
+                explanation=(
+                    "O nome indica uma senha ou chave, e o valor parece real. Quem lê o código, ou "
+                    "o histórico do Git, passa a ter o acesso que ela dá."
+                ),
+                remediation=(
+                    "Se for real, troque a senha ou chave: apagar do arquivo não basta. " + _USE_ENV
+                ),
+                fingerprint=hashlib.sha256(found.value.encode()).hexdigest(),
+                anchor=f"{file.path}:{found.name.lower()}",
+            )

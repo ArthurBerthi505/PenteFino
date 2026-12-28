@@ -13,6 +13,8 @@ FAKE = {
     "stripe_live_key": "sk_live_" + "51Hq8ZkT3mNvPw7RbYc2XdLf",
     "stripe_test_key": "sk_test_" + "4eC7jQ1sK9wErT6yUi2OpAs8",
     "google_api_key": "AIza" + "SyD4kQ9mZ2xV7bN1cR8tW5yH3jL6pF0gAeU",
+    "generic_password": "k9#Vq2!m" + "Zx7$Lp4w",
+    "generic_token": "8fJ2nQ6rT1vY" + "4bD9hK3mP7sW",
     "private_key_header": "-----BEGIN " + "RSA PRIVATE KEY-----",
     "private_key_body": "MIIEowIBAAKCAQEA0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78L",
 }
