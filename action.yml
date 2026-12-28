@@ -1,0 +1,97 @@
+name: PenteFino
+description: Procura segredos, código inseguro e dependências vulneráveis e explica em português como corrigir.
+author: Arthur Berthi
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: Pasta ou arquivo a analisar, dentro do repositório.
+    default: "."
+  fail-on:
+    description: "Gravidade que faz o passo falhar: critical, high, medium ou low."
+    default: critical
+  comment:
+    description: "Publica o relatório em um comentário do Pull Request (precisa de `pull-requests: write`)."
+    default: "true"
+  history:
+    description: "Analisa o histórico do Git (use `fetch-depth: 0` no checkout)."
+    default: "true"
+  dependencies:
+    description: Consulta o OSV.dev sobre as dependências (envia nome e versão).
+    default: "true"
+  token:
+    description: Token usado para comentar no Pull Request.
+    default: ${{ github.token }}
+
+outputs:
+  report:
+    description: Caminho do relatório em Markdown.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        # Não troca o Python dos outros passos do job.
+        update-environment: false
+
+    - shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+      run: |
+        "$PYTHON" -m venv "$RUNNER_TEMP/pentefino-venv"
+        bin="$RUNNER_TEMP/pentefino-venv/bin"
+        [ -d "$bin" ] || bin="$RUNNER_TEMP/pentefino-venv/Scripts"
+        "$bin/python" -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+        echo "PENTEFINO_BIN=$bin/pentefino" >> "$GITHUB_ENV"
+
+    # Os valores das entradas chegam por variável de ambiente, nunca colados no script.
+    - id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        HISTORY: ${{ inputs.history }}
+        DEPENDENCIES: ${{ inputs.dependencies }}
+        PYTHONIOENCODING: utf-8
+      run: |
+        report="$RUNNER_TEMP/pentefino.md"
+        args=(--format markdown --output "$report" --fail-on "$FAIL_ON")
+        [ "$HISTORY" = "true" ] || args+=(--no-history)
+        [ "$DEPENDENCIES" = "true" ] || args+=(--no-deps)
+        status=0
+        "$PENTEFINO_BIN" scan "${args[@]}" -- "$SCAN_PATH" || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        if [ -f "$report" ]; then
+          cat "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+        fi
+
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.scan.outputs.report != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REPOSITORY: ${{ github.repository }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
+        REPORT: ${{ steps.scan.outputs.report }}
+      run: |
+        # Atualiza o comentário anterior do próprio robô, se houver.
+        existing=$(gh api "repos/$REPOSITORY/issues/$PULL_REQUEST/comments" --paginate \
+          --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pentefino -->"))) | .id' \
+          | head -n 1) || existing=""
+        if [ -n "$existing" ]; then
+          gh api --method PATCH "repos/$REPOSITORY/issues/comments/$existing" -F "body=@$REPORT" > /dev/null
+        else
+          gh api "repos/$REPOSITORY/issues/$PULL_REQUEST/comments" -F "body=@$REPORT" > /dev/null
+        fi || echo "::warning::Não foi possível comentar no Pull Request (em forks o token é só de leitura)."
+
+    - shell: bash
+      env:
+        STATUS: ${{ steps.scan.outputs.status }}
+      run: exit "$STATUS"

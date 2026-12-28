@@ -3,14 +3,15 @@
 Scanner de segurança que encontra segredos expostos, código inseguro, dependências vulneráveis e
 falhas de configuração em sites, e explica, em português, o risco e como corrigir.
 
-> Em desenvolvimento. Ainda não está publicado no PyPI.
+![O PenteFino analisando um projeto de exemplo](https://raw.githubusercontent.com/ArthurBerthi505/PenteFino/main/docs/demo.gif)
 
 ## Instalação
 
-Requer Python 3.12 ou mais novo. Com o código baixado, dentro da pasta do projeto:
+Requer Python 3.12 ou mais novo.
 
 ```bash
-pip install .
+pip install git+https://github.com/ArthurBerthi505/PenteFino   # direto do GitHub
+pip install pentefino                                          # a partir da primeira versão no PyPI
 ```
 
 ## Uso
@@ -36,6 +37,30 @@ pentefino site exemplo.com.br                 # configuração de um site
 | 1 | Há achado com essa gravidade ou pior |
 | 2 | Uso incorreto, por exemplo um caminho que não existe |
 | 3 | Sem achado, mas uma verificação não pôde ser feita (OSV.dev ou o site fora do ar) |
+
+## No GitHub Actions
+
+```yaml
+name: Segurança
+on: [push, pull_request]
+
+jobs:
+  pentefino:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # para o comentário no Pull Request
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # sem isso, o histórico não é analisado
+      - uses: ArthurBerthi505/PenteFino@main
+        with:
+          fail-on: high
+```
+
+O relatório vai para o resumo do job e para um comentário no Pull Request, atualizado a cada envio.
+As entradas estão em [action.yml](https://github.com/ArthurBerthi505/PenteFino/blob/main/action.yml).
 
 ## Nota de A a F
 
@@ -65,7 +90,7 @@ A gravidade sobe para **crítica** quando o valor perigoso vem visivelmente da r
 usuário. Testes, código de terceiros (`vendor/`, `dist/`) e arquivos minificados ficam de fora
 desta análise, mas não da busca por segredos. `--no-code` desliga.
 
-As regras são arquivos YAML em [src/pentefino/rules](src/pentefino/rules), fáceis de ajustar e de
+As regras são arquivos YAML em [src/pentefino/rules](https://github.com/ArthurBerthi505/PenteFino/tree/main/src/pentefino/rules), fáceis de ajustar e de
 receber contribuições.
 
 ## Verificação de sites
@@ -177,6 +202,24 @@ Um segredo de verdade não deve ser ignorado: revogue antes.
 - Os arquivos `uv.lock`, `poetry.lock` e `yarn.lock` ainda não são lidos.
 - Um relatório sem achados não significa que o projeto está seguro.
 
+## Como funciona
+
+```mermaid
+flowchart LR
+    CLI[pentefino] --> M[motor]
+    M --> S[segredos]
+    M --> C[código]
+    M --> D[dependências]
+    M --> H[histórico do Git]
+    D --> OSV[(OSV.dev)]
+    CLI --> W[sites]
+    S & C & D & W --> R[nota e relatório]
+```
+
+Cada verificação é um scanner com a mesma interface, então uma nova entra sem mexer no motor. O
+código analisado é só lido, nunca executado. Para publicar uma versão, veja
+[docs/publicar.md](https://github.com/ArthurBerthi505/PenteFino/blob/main/docs/publicar.md).
+
 ## Desenvolvimento
 
 ```bash
@@ -195,4 +238,4 @@ valores com formato de segredo direto nos arquivos, nem falsos.
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](https://github.com/ArthurBerthi505/PenteFino/blob/main/LICENSE)
