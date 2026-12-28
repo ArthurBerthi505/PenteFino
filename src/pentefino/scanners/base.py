@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from vulnradar.core.models import Finding, ScanResult
+from pentefino.core.models import Finding, ScanResult
 
 
 @dataclass(frozen=True, slots=True)

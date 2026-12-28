@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          fetch-depth: 0 # o VulnRadar analisa o histórico inteiro
+          fetch-depth: 0 # o PenteFino analisa o histórico inteiro
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
@@ -28,6 +28,6 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest --cov=vulnradar --cov-report=term-missing --cov-fail-under=80
-      - name: VulnRadar analisa o próprio repositório
-        run: vulnradar scan .
+      - run: pytest --cov=pentefino --cov-report=term-missing --cov-fail-under=80
+      - name: PenteFino analisa o próprio repositório
+        run: pentefino scan .

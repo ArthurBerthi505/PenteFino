@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fake_secrets import FAKE
 
-from vulnradar.core import osv
+from pentefino.core import osv
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -17,7 +17,7 @@ def no_network(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPat
     def refuse(request: httpx.Request) -> httpx.Response:
         raise AssertionError(f"um teste tentou acessar a rede: {request.url}")
 
-    monkeypatch.setenv("VULNRADAR_CACHE_DIR", str(tmp_path_factory.mktemp("cache")))
+    monkeypatch.setenv("PENTEFINO_CACHE_DIR", str(tmp_path_factory.mktemp("cache")))
     monkeypatch.setattr(osv, "default_transport", lambda: httpx.MockTransport(refuse))
 
 

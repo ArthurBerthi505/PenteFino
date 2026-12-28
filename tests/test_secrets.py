@@ -1,9 +1,9 @@
 import pytest
 from fake_secrets import FAKE
 
-from vulnradar.core.models import Finding, Severity
-from vulnradar.scanners.base import SourceFile
-from vulnradar.scanners.secrets import SecretsScanner
+from pentefino.core.models import Finding, Severity
+from pentefino.scanners.base import SourceFile
+from pentefino.scanners.secrets import SecretsScanner
 
 
 def scan_text(text: str) -> list[Finding]:

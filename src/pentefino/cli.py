@@ -9,9 +9,9 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from vulnradar import __version__
-from vulnradar.core import engine
-from vulnradar.reporters import json_report, terminal
+from pentefino import __version__
+from pentefino.core import engine
+from pentefino.reporters import json_report, terminal
 
 app = typer.Typer(
     add_completion=False,
@@ -28,7 +28,7 @@ class OutputFormat(StrEnum):
 
 def _show_version(value: bool) -> None:
     if value:
-        typer.echo(f"vulnradar {__version__}")
+        typer.echo(f"pentefino {__version__}")
         raise typer.Exit
 
 
@@ -61,7 +61,7 @@ def scan(
     ] = True,
     ignore: Annotated[
         bool,
-        typer.Option("--ignore/--no-ignore", help="Respeita o arquivo .vulnradarignore."),
+        typer.Option("--ignore/--no-ignore", help="Respeita o arquivo .pentefinoignore."),
     ] = True,
     dependencies: Annotated[
         bool,

@@ -8,9 +8,9 @@ from fake_secrets import FAKE
 from git_helpers import commit, git
 from typer.testing import CliRunner
 
-from vulnradar.cli import app
-from vulnradar.core import engine, git_history
-from vulnradar.core.models import Finding
+from pentefino.cli import app
+from pentefino.core import engine, git_history
+from pentefino.core.models import Finding
 
 TOKEN = FAKE["github_token"]
 

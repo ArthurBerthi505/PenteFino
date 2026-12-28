@@ -6,10 +6,10 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from vulnradar.cli import app
-from vulnradar.core import engine, osv
-from vulnradar.core.cvss import base_score
-from vulnradar.core.models import Severity
+from pentefino.cli import app
+from pentefino.core import engine, osv
+from pentefino.core.cvss import base_score
+from pentefino.core.models import Severity
 
 
 def record(
@@ -283,7 +283,7 @@ def test_finding_can_be_ignored_until_a_new_flaw_appears(tmp_path: Path, fake_os
     first = record("GHSA-aaaa", "requests", "2.20.0")
     fake_osv.add("requests", "2.19.0", first)
     [finding] = engine.scan(tmp_path).findings
-    (tmp_path / ".vulnradarignore").write_text(f"id:{finding.id}\n")
+    (tmp_path / ".pentefinoignore").write_text(f"id:{finding.id}\n")
     assert engine.scan(tmp_path).findings == []
 
     fake_osv.add("requests", "2.19.0", first, record("GHSA-nova", "requests", "2.32.4"))

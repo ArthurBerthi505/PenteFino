@@ -6,9 +6,9 @@ from bisect import bisect_right
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
-from vulnradar.core.models import Finding, Severity
-from vulnradar.scanners.base import BaseScanner, SourceFile
-from vulnradar.scanners.generic import GENERIC_RULE_ID, find_generic
+from pentefino.core.models import Finding, Severity
+from pentefino.scanners.base import BaseScanner, SourceFile
+from pentefino.scanners.generic import GENERIC_RULE_ID, find_generic
 
 Validator = Callable[[re.Match[str]], bool]
 

@@ -5,11 +5,11 @@ import pytest
 from fake_secrets import FAKE
 from git_helpers import commit, git
 
-from vulnradar.core import engine
-from vulnradar.core.models import Finding, Severity
-from vulnradar.scanners.base import SourceFile
-from vulnradar.scanners.generic import shannon_entropy
-from vulnradar.scanners.secrets import SecretsScanner
+from pentefino.core import engine
+from pentefino.core.models import Finding, Severity
+from pentefino.scanners.base import SourceFile
+from pentefino.scanners.generic import shannon_entropy
+from pentefino.scanners.secrets import SecretsScanner
 
 SECRET = FAKE["generic_password"]
 OTHER = FAKE["generic_token"]
@@ -116,6 +116,6 @@ def test_history_keeps_an_old_value_of_the_same_variable(tmp_path: Path) -> None
     assert current.id == old.id
     assert current.commit != old.commit
 
-    (tmp_path / ".vulnradarignore").write_text(f"id:{current.id}\n")
+    (tmp_path / ".pentefinoignore").write_text(f"id:{current.id}\n")
     result = engine.scan(tmp_path)
     assert (result.findings, len(result.ignored)) == ([], 2)

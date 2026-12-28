@@ -7,11 +7,11 @@ from pathlib import PurePosixPath
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
-from vulnradar.core.cvss import severity_from_vector
-from vulnradar.core.models import Finding, ScanResult, Severity
-from vulnradar.core.osv import OsvClient, OsvError, Package, Record
-from vulnradar.scanners.base import BaseScanner, SourceFile
-from vulnradar.scanners.manifests import NPM_LOCK_NAMES, Entry, Manifest, parse_manifest
+from pentefino.core.cvss import severity_from_vector
+from pentefino.core.models import Finding, ScanResult, Severity
+from pentefino.core.osv import OsvClient, OsvError, Package, Record
+from pentefino.scanners.base import BaseScanner, SourceFile
+from pentefino.scanners.manifests import NPM_LOCK_NAMES, Entry, Manifest, parse_manifest
 
 MAX_LISTED = 4
 MAX_UPGRADE_ROUNDS = 5

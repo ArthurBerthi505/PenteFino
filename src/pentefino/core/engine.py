@@ -10,12 +10,12 @@ from collections.abc import Iterator, Sequence
 from dataclasses import replace
 from pathlib import Path
 
-from vulnradar.core import git_history
-from vulnradar.core.ignore import IGNORE_FILE, NO_RULES, IgnoreRules, parse
-from vulnradar.core.models import Finding, ScanResult, SkippedFile
-from vulnradar.scanners.base import BaseScanner, SourceFile
-from vulnradar.scanners.dependencies import DependencyScanner
-from vulnradar.scanners.secrets import SecretsScanner
+from pentefino.core import git_history
+from pentefino.core.ignore import IGNORE_FILE, NO_RULES, IgnoreRules, parse
+from pentefino.core.models import Finding, ScanResult, SkippedFile
+from pentefino.scanners.base import BaseScanner, SourceFile
+from pentefino.scanners.dependencies import DependencyScanner
+from pentefino.scanners.secrets import SecretsScanner
 
 IGNORED_DIRS = frozenset(
     {
@@ -51,7 +51,7 @@ def scan(
 ) -> ScanResult:
     """Analisa um arquivo ou uma pasta. Em pastas com Git, analisa também o histórico.
 
-    Com `ignore`, respeita o `.vulnradarignore` da pasta analisada. Com `dependencies`, consulta
+    Com `ignore`, respeita o `.pentefinoignore` da pasta analisada. Com `dependencies`, consulta
     o OSV.dev sobre as dependências declaradas.
     """
     if not root.exists():

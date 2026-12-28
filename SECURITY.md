@@ -10,7 +10,7 @@ reais no relato.
 
 ## Compromissos do projeto
 
-- O VulnRadar é defensivo: encontra e explica falhas, sem explorar nada.
+- O PenteFino é defensivo: encontra e explica falhas, sem explorar nada.
 - Segredos encontrados são mascarados antes de chegar a qualquer relatório.
 - O código analisado é apenas lido, nunca executado.
 - Use a ferramenta somente em projetos que você controla ou tem autorização para analisar.

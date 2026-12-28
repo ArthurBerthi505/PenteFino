@@ -43,13 +43,13 @@ def default_transport() -> httpx.BaseTransport | None:
 
 
 def cache_folder() -> Path:
-    if custom := os.environ.get("VULNRADAR_CACHE_DIR"):
+    if custom := os.environ.get("PENTEFINO_CACHE_DIR"):
         return Path(custom)
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
     else:
         base = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(base) / "vulnradar"
+    return Path(base) / "pentefino"
 
 
 class Cache:

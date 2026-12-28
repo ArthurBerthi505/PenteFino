@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from fake_secrets import FAKE
 
-from vulnradar.core import engine
+from pentefino.core import engine
 
 TOKEN = FAKE["github_token"]
 
