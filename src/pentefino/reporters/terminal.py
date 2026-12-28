@@ -4,8 +4,16 @@ from rich.console import Console
 from rich.padding import Padding
 from rich.text import Text
 
+from pentefino.core import scoring
 from pentefino.core.models import Finding, ScanResult, Severity
 
+_GRADE_STYLES = {
+    "A": "bold green",
+    "B": "bold green",
+    "C": "bold yellow",
+    "D": "bold red",
+    "F": "bold white on red",
+}
 _STYLES = {
     Severity.CRITICAL: "bold white on red",
     Severity.HIGH: "bold red",
@@ -22,7 +30,8 @@ def render(result: ScanResult, console: Console) -> None:
         header.append(f" {finding.severity.label.upper()} ", style=_STYLES[finding.severity])
         header.append(f" {_printable(finding.title)}", style="bold")
         console.print(header)
-        location = f"{finding.path}:{finding.line}  {finding.snippet}"
+        where = f"{finding.path}:{finding.line}" if finding.line else finding.path
+        location = f"{where}  {finding.snippet}"
         for line in (
             location,
             _origin(finding),
@@ -35,8 +44,16 @@ def render(result: ScanResult, console: Console) -> None:
                 console.print(Padding(Text(_printable(line)), (0, 0, 0, 2)))
         console.print()
 
+    if grade := scoring.grade(result):
+        mark = Text("Nota ", style="bold")
+        mark.append(grade.letter, style=_GRADE_STYLES[grade.letter])
+        mark.append(f" ({grade.score} de 100)" + (" — parcial" if grade.partial else ""))
+        console.print(mark)
     console.print(Text(_summary(result), style="bold"))
-    details = f"{_count(result.files_scanned, 'arquivo analisado', 'arquivos analisados')}"
+    if result.url:
+        details = f"Endereço conferido: {_printable(result.url)}"
+    else:
+        details = _count(result.files_scanned, "arquivo analisado", "arquivos analisados")
     if result.commits_scanned is not None:
         details += f", {_count(result.commits_scanned, 'commit', 'commits')} no histórico"
     if (checked := result.dependencies_checked) is not None:

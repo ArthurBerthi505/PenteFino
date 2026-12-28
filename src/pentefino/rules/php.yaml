@@ -1,0 +1,119 @@
+rules:
+  - id: php-sql-injection
+    language: php
+    title: SQL montado com variáveis
+    severity: high
+    severity_on_input: critical
+    reference: CWE-89 · OWASP A03 Injeção
+    match:
+      sql: true
+    explanation: >
+      O comando SQL é montado juntando texto com variáveis. Quem controla uma delas pode mudar o
+      comando e ler, alterar ou apagar o banco inteiro.
+    remediation: Use consultas preparadas, com os valores como parâmetros.
+    example: |
+      $stmt = $db->prepare('SELECT * FROM users WHERE user_id = :id');
+      $stmt->execute(['id' => $id]);
+
+  - id: php-command-injection
+    language: php
+    title: Comando de shell montado com variáveis
+    severity: high
+    severity_on_input: critical
+    reference: CWE-78 · OWASP A03 Injeção
+    match:
+      call_regex: '(?<![\w$>:])(?:shell_exec|exec|system|passthru|popen|proc_open)\s*\('
+      argument: dynamic
+      sanitizers: [escapeshellarg, intval]
+    explanation: >
+      Um `;` ou `&&` dentro de um valor vira um segundo comando no servidor.
+    remediation: Valide o valor e passe cada argumento por escapeshellarg.
+    example: |
+      shell_exec('ping -c 4 ' . escapeshellarg($ip));
+
+  - id: php-eval
+    language: php
+    title: eval executa texto como código
+    severity: high
+    severity_on_input: critical
+    reference: CWE-95 · OWASP A03 Injeção
+    match:
+      call_regex: '(?<![\w$>:])eval\s*\('
+      argument: dynamic
+    explanation: O texto passado vira código PHP e é executado no servidor.
+    remediation: Remova o eval. Para escolher uma ação, use um array de funções permitidas.
+    example: |
+      $acoes[$nome]();
+
+  - id: php-xss
+    language: php
+    title: Dado da requisição devolvido sem escape (XSS)
+    severity: high
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      # Um echo, ou um HTML sendo montado em uma variável.
+      regex: '(?:(?:(?<![\w$>])(?:echo|print)\b|<\?=)[^;\n]*|\$\w*(?:html|out|body)\w*\s*\.?=[^;\n]*<[^;\n]*)\$_(?:GET|POST|REQUEST|COOKIE)\b[^;\n]*'
+      unless: 'htmlspecialchars|htmlentities|intval|strip_tags|urlencode|json_encode'
+    explanation: >
+      Um link com uma tag maliciosa roda script no navegador de quem clicar.
+    remediation: Passe todo dado de fora por htmlspecialchars antes de escrever no HTML.
+    example: |
+      echo htmlspecialchars($_GET['name'], ENT_QUOTES, 'UTF-8');
+
+  - id: php-file-inclusion
+    language: php
+    title: include com arquivo escolhido em tempo de execução
+    severity: medium
+    severity_on_input: critical
+    reference: CWE-98 · OWASP A03 Injeção
+    match:
+      regex: '(?<![\w$>])(?:include|require)(?:_once)?\s*\(?\s*\$\w+[^;\n]*'
+    explanation: >
+      Se o nome do arquivo vier da requisição, é possível ler arquivos do servidor ou executar
+      código de outro lugar.
+    remediation: Compare o nome com uma lista de páginas permitidas.
+    example: |
+      $paginas = ['inicio' => 'inicio.php', 'sobre' => 'sobre.php'];
+      include $paginas[$_GET['page']] ?? 'inicio.php';
+
+  - id: php-path-from-request
+    language: php
+    title: Arquivo escolhido por quem faz a requisição
+    severity: medium
+    reference: CWE-22 · OWASP A01 Controle de acesso
+    match:
+      assign_regex: '\$(?:file|page|arquivo|pagina)\w*\s*=(?!=)'
+      argument: user-input
+    explanation: >
+      Um nome como `../../etc/passwd` sai da pasta prevista e alcança outros arquivos do servidor.
+    remediation: Compare o nome recebido com uma lista de arquivos permitidos.
+    example: |
+      $file = in_array($_GET['page'], $permitidas, true) ? $_GET['page'] : 'inicio.php';
+
+  - id: php-unserialize
+    language: php
+    title: unserialize de dado da requisição
+    severity: high
+    reference: CWE-502 · OWASP A08 Integridade
+    match:
+      call_regex: '(?<![\w$>:])unserialize\s*\('
+      argument: user-input
+    explanation: Um dado adulterado cria objetos no servidor e pode levar à execução de código.
+    remediation: Use json_decode.
+    example: |
+      $dados = json_decode($_COOKIE['dados'], true);
+
+  - id: php-weak-password-hash
+    language: php
+    title: Senha protegida com MD5 ou SHA-1
+    severity: high
+    reference: CWE-916 · OWASP A02 Falhas criptográficas
+    match:
+      call_regex: '(?<![\w$>:])(?:md5|sha1)\s*\('
+      argument: password
+    explanation: >
+      MD5 e SHA-1 são rápidos demais: com o banco vazado, bilhões de senhas são testadas por
+      segundo.
+    remediation: Use password_hash e password_verify.
+    example: |
+      $hash = password_hash($senha, PASSWORD_DEFAULT);

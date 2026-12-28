@@ -16,6 +16,7 @@ from pentefino.core.models import Finding, ScanResult, SkippedFile
 from pentefino.scanners.base import BaseScanner, SourceFile
 from pentefino.scanners.dependencies import DependencyScanner
 from pentefino.scanners.secrets import SecretsScanner
+from pentefino.scanners.static import StaticScanner
 
 IGNORED_DIRS = frozenset(
     {
@@ -34,8 +35,10 @@ MAX_MANIFEST_BYTES = 20 * 1024 * 1024
 """Um package-lock.json passa fácil de 2 MB."""
 
 
-def default_scanners(*, dependencies: bool = True) -> list[BaseScanner]:
+def default_scanners(*, dependencies: bool = True, code: bool = True) -> list[BaseScanner]:
     scanners: list[BaseScanner] = [SecretsScanner()]
+    if code:
+        scanners.append(StaticScanner())
     if dependencies:
         scanners.append(DependencyScanner())
     return scanners
@@ -48,18 +51,22 @@ def scan(
     history: bool = True,
     ignore: bool = True,
     dependencies: bool = True,
+    code: bool = True,
 ) -> ScanResult:
     """Analisa um arquivo ou uma pasta. Em pastas com Git, analisa também o histórico.
 
     Com `ignore`, respeita o `.pentefinoignore` da pasta analisada. Com `dependencies`, consulta
-    o OSV.dev sobre as dependências declaradas.
+    o OSV.dev sobre as dependências declaradas. Com `code`, procura padrões de código inseguro.
     """
     if not root.exists():
         raise FileNotFoundError(f"Caminho não encontrado: {root}")
 
-    active = list(scanners) if scanners is not None else default_scanners(dependencies=dependencies)
+    if scanners is None:
+        active = default_scanners(dependencies=dependencies, code=code)
+    else:
+        active = list(scanners)
     result = ScanResult()
-    rules = _load_rules(root, result) if ignore else NO_RULES
+    rules = load_ignore_rules(root, result) if ignore else NO_RULES
     large_names = frozenset[str]().union(*(scanner.large_file_names for scanner in active))
 
     for path in _walk(root, result.skipped):
@@ -91,7 +98,8 @@ def scan(
     return result
 
 
-def _load_rules(root: Path, result: ScanResult) -> IgnoreRules:
+def load_ignore_rules(root: Path, result: ScanResult) -> IgnoreRules:
+    """Lê o `.pentefinoignore` da pasta (ou da pasta do arquivo) analisada."""
     folder = root if root.is_dir() else root.parent
     path = folder / IGNORE_FILE
     if not path.exists() and not path.is_symlink():

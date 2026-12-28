@@ -1,0 +1,258 @@
+rules:
+  - id: js-sql-injection
+    language: javascript
+    title: SQL montado com texto do programa
+    severity: high
+    severity_on_input: critical
+    reference: CWE-89 · OWASP A03 Injeção
+    match:
+      sql: true
+    explanation: >
+      O comando SQL é montado juntando texto com valores. Quem controla um desses valores pode
+      mudar o comando e ler, alterar ou apagar o banco inteiro.
+    remediation: >
+      Deixe o comando fixo e passe os valores como parâmetros.
+    example: |
+      // Vulnerável
+      db.query(`SELECT * FROM users WHERE email = '${email}'`)
+      // Corrigido
+      db.query('SELECT * FROM users WHERE email = ?', [email])
+
+  - id: js-eval
+    language: javascript
+    title: Texto executado como código
+    severity: high
+    severity_on_input: critical
+    reference: CWE-95 · OWASP A03 Injeção
+    match:
+      call_regex: '(?<![\w$.])(?:eval|vm\.runIn(?:New|This)?Context)\s*\('
+      argument: dynamic
+    explanation: >
+      O texto passado vira código. Se alguém de fora influenciar esse texto, executa o que quiser.
+    remediation: >
+      Para ler dados, use JSON.parse. Para escolher uma ação, use um objeto com as funções
+      permitidas.
+    example: |
+      // Vulnerável
+      const config = eval('(' + texto + ')')
+      // Corrigido
+      const config = JSON.parse(texto)
+
+  - id: js-new-function
+    language: javascript
+    title: Função criada a partir de texto
+    severity: high
+    severity_on_input: critical
+    reference: CWE-95 · OWASP A03 Injeção
+    match:
+      call_regex: '(?<![\w$.])new\s+Function\s*\('
+      position: -1
+      argument: dynamic
+    explanation: >
+      new Function transforma texto em código, como o eval. Se alguém de fora influenciar o texto,
+      executa o que quiser.
+    remediation: Use um objeto com as funções permitidas em vez de montar o código.
+    example: |
+      const operacoes = { soma: (a, b) => a + b }
+
+  - id: js-inner-html
+    language: javascript
+    title: HTML montado com valor dinâmico (XSS)
+    severity: high
+    severity_on_input: critical
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      assign_regex: '\.(?:inner|outer)HTML\s*\+?=(?!=)'
+      argument: dynamic
+      sanitizers: [DOMPurify.sanitize, sanitizeHtml, escapeHtml, escapeHTML, sanitize]
+    explanation: >
+      O valor é interpretado como HTML. Um texto com uma tag maliciosa roda script no navegador de
+      quem abrir a página, com acesso à sessão dele.
+    remediation: >
+      Use textContent para texto. Se precisar mesmo de HTML, passe por DOMPurify.
+    example: |
+      // Vulnerável
+      el.innerHTML = nome
+      // Corrigido
+      el.textContent = nome
+
+  - id: js-insert-adjacent-html
+    language: javascript
+    title: insertAdjacentHTML com valor dinâmico (XSS)
+    severity: high
+    severity_on_input: critical
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      call_regex: '\.insertAdjacentHTML\s*\('
+      position: 1
+      argument: dynamic
+      sanitizers: [DOMPurify.sanitize, sanitizeHtml, escapeHtml, escapeHTML, sanitize]
+    explanation: >
+      O valor é interpretado como HTML, e pode rodar script no navegador de quem abrir a página.
+    remediation: Use insertAdjacentText, ou limpe o HTML com DOMPurify.
+    example: |
+      el.insertAdjacentText('beforeend', nome)
+
+  - id: js-document-write
+    language: javascript
+    title: document.write com valor dinâmico (XSS)
+    severity: high
+    severity_on_input: critical
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      call_regex: 'document\.write(?:ln)?\s*\('
+      argument: dynamic
+      sanitizers: [DOMPurify.sanitize, sanitizeHtml, escapeHtml, escapeHTML, sanitize]
+    explanation: >
+      O valor é escrito como HTML na página, e pode rodar script no navegador do visitante.
+    remediation: Crie o elemento e preencha com textContent.
+    example: |
+      el.textContent = valor
+
+  - id: js-react-dangerous-html
+    language: javascript
+    title: dangerouslySetInnerHTML com valor dinâmico (XSS)
+    severity: high
+    severity_on_input: critical
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      assign_regex: 'dangerouslySetInnerHTML\s*=\s*\{\s*\{\s*__html\s*:'
+      argument: dynamic
+      sanitizers: [DOMPurify.sanitize, sanitizeHtml, sanitize]
+    explanation: >
+      O React protege contra XSS, mas esta propriedade desliga a proteção para este trecho.
+    remediation: Renderize como texto, ou limpe o HTML com DOMPurify.
+    example: |
+      <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
+
+  - id: js-angular-bypass-security
+    language: javascript
+    title: Proteção do Angular contra XSS desligada
+    severity: high
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      call_regex: '\.bypassSecurityTrust(?:Html|Script|Style|Url|ResourceUrl)\s*\('
+      argument: dynamic
+    explanation: >
+      bypassSecurityTrust diz ao Angular para confiar no valor. Se ele vier de um usuário, roda
+      script na página.
+    remediation: Deixe o Angular limpar o valor, usando [innerHTML] sem o bypass.
+    example: |
+      <div [innerHTML]="descricao"></div>
+
+  - id: js-vue-v-html
+    language: javascript
+    title: v-html insere HTML sem proteção
+    severity: medium
+    reference: CWE-79 · OWASP A03 Injeção
+    match:
+      regex: '\sv-html\s*=\s*"[^"]+"'
+      files: ["*.vue"]
+    explanation: Se o conteúdo vier de um usuário, o v-html permite rodar script na página.
+    remediation: Use a interpolação normal, ou limpe o HTML com DOMPurify.
+    example: |
+      <div>{{ descricao }}</div>
+
+  - id: js-weak-password-hash
+    language: javascript
+    title: Senha protegida com MD5 ou SHA-1
+    severity: high
+    reference: CWE-916 · OWASP A02 Falhas criptográficas
+    match:
+      regex: 'createHash\s*\(\s*["''](?:md5|sha1)["'']\s*\)'
+      context: password
+    explanation: >
+      MD5 e SHA-1 são rápidos demais: com o banco vazado, bilhões de senhas são testadas por
+      segundo.
+    remediation: Para guardar senhas use bcrypt, scrypt ou argon2.
+    example: |
+      const hash = await bcrypt.hash(senha, 12)
+
+  - id: js-md5
+    language: javascript
+    title: MD5 em uso
+    severity: low
+    reference: CWE-327 · OWASP A02 Falhas criptográficas
+    match:
+      regex: 'createHash\s*\(\s*["'']md5["'']\s*\)'
+      unless_context: password
+    explanation: >
+      O MD5 está quebrado: não serve para senhas, assinaturas nem para conferir se algo foi
+      adulterado.
+    remediation: Use SHA-256, ou bcrypt/argon2 no caso de senhas.
+    example: |
+      crypto.createHash('sha256').update(dados).digest('hex')
+
+  - id: js-command-injection
+    language: javascript
+    title: Comando de shell montado com valores
+    severity: high
+    severity_on_input: critical
+    reference: CWE-78 · OWASP A03 Injeção
+    match:
+      call_regex: '(?<![\w$.])(?:(?:child_process|cp|childProcess)\.)?exec(?:Sync)?\s*\('
+      requires: child_process
+      argument: dynamic
+    explanation: >
+      O texto vai para o shell, então um `;` ou `&&` dentro de um valor vira um segundo comando.
+    remediation: Use execFile com os argumentos em uma lista.
+    example: |
+      // Vulnerável
+      exec(`ping -c 1 ${host}`)
+      // Corrigido
+      execFile('ping', ['-c', '1', host])
+
+  - id: js-nosql-where
+    language: javascript
+    title: Consulta $where montada com valores
+    severity: high
+    severity_on_input: critical
+    reference: CWE-943 · OWASP A03 Injeção
+    match:
+      assign_regex: '\$where\s*:'
+      argument: dynamic
+    explanation: >
+      O $where executa JavaScript no banco. Um valor manipulado muda o filtro ou trava o servidor.
+    remediation: Use operadores normais da consulta em vez de $where.
+    example: |
+      db.orders.find({ orderId: String(id) })
+
+  - id: js-tls-verify-off
+    language: javascript
+    title: Certificado HTTPS não é conferido
+    severity: medium
+    reference: CWE-295 · OWASP A02 Falhas criptográficas
+    match:
+      regex: 'rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED["'']?\]?\s*=\s*["'']?0'
+    explanation: >
+      Sem conferir o certificado, qualquer um no meio do caminho se passa pelo servidor.
+    remediation: Remova a opção. Para certificado próprio, informe a autoridade em `ca`.
+    example: |
+      new https.Agent({ ca: fs.readFileSync('ca-interna.pem') })
+
+  - id: js-jwt-none
+    language: javascript
+    title: JWT aceito sem assinatura
+    severity: high
+    reference: CWE-347 · OWASP A07 Autenticação
+    match:
+      regex: 'algorithms?\s*:\s*\[?\s*["'']none["'']'
+    explanation: O algoritmo "none" deixa qualquer pessoa criar o próprio token.
+    remediation: Aceite apenas o algoritmo que você usa para assinar.
+    example: |
+      jwt.verify(token, chave, { algorithms: ['HS256'] })
+
+  - id: lgpd-dado-pessoal-em-log-js
+    language: javascript
+    title: Dado pessoal ou senha escrito em log
+    severity: medium
+    reference: LGPD art. 46 · CWE-532
+    match:
+      call_regex: '(?<![\w$.])(?:console|logger|log)\.(?:log|info|warn|error|debug|trace)\s*\('
+      argument: personal-data
+    explanation: >
+      Logs costumam ser guardados por muito tempo, copiados para outros serviços e lidos por mais
+      gente do que o banco de dados.
+    remediation: Não registre o valor. Use o identificador interno do registro.
+    example: |
+      logger.info('login do usuário', usuario.id)
