@@ -1,0 +1,333 @@
+rules:
+  - id: python-sql-injection
+    language: python
+    title: SQL montado com texto do programa
+    severity: high
+    severity_on_input: critical
+    reference: CWE-89 · OWASP A03 Injeção
+    match:
+      call: [sqlalchemy.text, sqlalchemy.sql.text, django.db.models.expressions.RawSQL]
+      method: [execute, executemany, executescript, raw]
+      argument: sql
+    explanation: >
+      O comando SQL é montado juntando texto com valores. Quem controla um desses valores pode
+      mudar o comando e ler, alterar ou apagar o banco inteiro.
+    remediation: >
+      Deixe o comando fixo e passe os valores como parâmetros. O driver cuida de separá-los do
+      comando.
+    example: |
+      # Vulnerável
+      cursor.execute(f"SELECT * FROM users WHERE email = '{email}'")
+      # Corrigido
+      cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+
+  - id: python-eval
+    language: python
+    title: eval/exec executa texto como código
+    severity: high
+    severity_on_input: critical
+    reference: CWE-95 · OWASP A03 Injeção
+    match:
+      call: [eval, exec, builtins.eval, builtins.exec]
+      argument: dynamic
+    explanation: >
+      O texto passado vira código Python. Se alguém de fora influenciar esse texto, executa o que
+      quiser no seu servidor.
+    remediation: >
+      Para ler números, listas e dicionários, use ast.literal_eval ou json.loads. Para escolher uma
+      ação, use um dicionário de funções permitidas.
+    example: |
+      # Vulnerável
+      resultado = eval(entrada)
+      # Corrigido
+      resultado = json.loads(entrada)
+
+  - id: python-pickle
+    language: python
+    title: pickle carregando dados pode executar código
+    severity: medium
+    severity_on_input: critical
+    reference: CWE-502 · OWASP A08 Integridade
+    match:
+      call:
+        - pickle.load
+        - pickle.loads
+        - cPickle.load
+        - cPickle.loads
+        - dill.load
+        - dill.loads
+        - marshal.load
+        - marshal.loads
+        - pandas.read_pickle
+      argument: dynamic
+    explanation: >
+      Abrir um pickle executa instruções que estão dentro dele. Um arquivo ou uma requisição
+      adulterada assume o controle do programa.
+    remediation: >
+      Use JSON para trocar dados. Se o pickle for inevitável, só abra o que o próprio programa
+      gravou em um lugar que ninguém de fora altera.
+    example: |
+      # Vulnerável
+      sessao = pickle.loads(cookie)
+      # Corrigido
+      sessao = json.loads(cookie)
+
+  - id: python-yaml-load
+    language: python
+    title: yaml.load sem carregador seguro
+    severity: high
+    reference: CWE-502 · OWASP A08 Integridade
+    match:
+      call: [yaml.load, yaml.load_all]
+      argument: dynamic
+      unless_uses: [SafeLoader, CSafeLoader, BaseLoader, CBaseLoader]
+    explanation: >
+      O carregador completo do YAML cria objetos Python a partir do arquivo, o que permite executar
+      código.
+    remediation: Use yaml.safe_load.
+    example: |
+      # Vulnerável
+      config = yaml.load(texto, Loader=yaml.Loader)
+      # Corrigido
+      config = yaml.safe_load(texto)
+
+  - id: python-yaml-unsafe-load
+    language: python
+    title: yaml.unsafe_load executa código
+    severity: high
+    reference: CWE-502 · OWASP A08 Integridade
+    match:
+      call: [yaml.unsafe_load, yaml.full_load]
+      argument: dynamic
+    explanation: >
+      Essas funções criam objetos Python a partir do arquivo, o que permite executar código.
+    remediation: Use yaml.safe_load.
+    example: |
+      config = yaml.safe_load(texto)
+
+  - id: python-weak-password-hash
+    language: python
+    title: Senha protegida com MD5 ou SHA-1
+    severity: high
+    reference: CWE-916 · OWASP A02 Falhas criptográficas
+    match:
+      call: [hashlib.md5, hashlib.sha1, hashlib.new]
+      argument: password
+    explanation: >
+      MD5 e SHA-1 são rápidos demais: com o banco vazado, bilhões de senhas são testadas por
+      segundo.
+    remediation: >
+      Para guardar senhas use um algoritmo lento e com sal, como argon2 ou bcrypt.
+    example: |
+      # Vulnerável
+      guardado = hashlib.md5(senha.encode()).hexdigest()
+      # Corrigido (pip install argon2-cffi)
+      guardado = PasswordHasher().hash(senha)
+
+  - id: python-shell-injection
+    language: python
+    title: Comando de shell montado com valores
+    severity: high
+    severity_on_input: critical
+    reference: CWE-78 · OWASP A03 Injeção
+    match:
+      call:
+        - subprocess.run
+        - subprocess.call
+        - subprocess.check_call
+        - subprocess.check_output
+        - subprocess.Popen
+      keyword: {shell: true}
+      argument: dynamic
+    explanation: >
+      Com shell=True, um `;` ou `&&` dentro de um valor vira um segundo comando.
+    remediation: >
+      Passe o comando como lista de argumentos, sem shell=True.
+    example: |
+      # Vulnerável
+      subprocess.run(f"ping -c 1 {host}", shell=True)
+      # Corrigido
+      subprocess.run(["ping", "-c", "1", host])
+
+  - id: python-os-system
+    language: python
+    title: os.system com texto montado
+    severity: high
+    severity_on_input: critical
+    reference: CWE-78 · OWASP A03 Injeção
+    match:
+      call: [os.system, os.popen, subprocess.getoutput, subprocess.getstatusoutput]
+      argument: dynamic
+    explanation: >
+      O texto vai para o shell, então um `;` ou `&&` dentro de um valor vira um segundo comando.
+    remediation: Use subprocess.run com uma lista de argumentos.
+    example: |
+      subprocess.run(["ping", "-c", "1", host])
+
+  - id: python-tls-verify-off
+    language: python
+    title: Certificado HTTPS não é conferido
+    severity: medium
+    reference: CWE-295 · OWASP A02 Falhas criptográficas
+    match:
+      call:
+        - requests.get
+        - requests.post
+        - requests.put
+        - requests.patch
+        - requests.delete
+        - requests.head
+        - requests.request
+        - httpx.get
+        - httpx.post
+        - httpx.put
+        - httpx.patch
+        - httpx.delete
+        - httpx.request
+        - httpx.Client
+        - httpx.AsyncClient
+      method: [get, post, put, patch, delete, request]
+      keyword: {verify: false}
+    explanation: >
+      Sem conferir o certificado, qualquer um no meio do caminho se passa pelo servidor e lê ou
+      altera os dados.
+    remediation: >
+      Remova verify=False. Para um certificado próprio, aponte verify para o arquivo da sua
+      autoridade certificadora.
+    example: |
+      requests.get(url, verify="ca-interna.pem")
+
+  - id: python-jwt-no-verify
+    language: python
+    title: JWT aceito sem conferir a assinatura
+    severity: high
+    reference: CWE-347 · OWASP A07 Autenticação
+    match:
+      call: [jwt.decode]
+      disables: [verify, verify_signature]
+    explanation: >
+      Sem a assinatura, qualquer pessoa escreve o próprio token e entra como quem quiser.
+    remediation: Confira a assinatura e fixe o algoritmo aceito.
+    example: |
+      jwt.decode(token, chave, algorithms=["HS256"])
+
+  - id: python-flask-debug
+    language: python
+    title: Servidor rodando em modo de depuração
+    severity: medium
+    reference: CWE-489 · OWASP A05 Configuração incorreta
+    match:
+      method: [run]
+      keyword: {debug: true}
+    explanation: >
+      O modo de depuração do Flask oferece um console que executa código, e mostra o código-fonte
+      em cada erro.
+    remediation: Controle o modo por variável de ambiente, desligado por padrão.
+    example: |
+      app.run(debug=os.getenv("FLASK_DEBUG") == "1")
+
+  - id: python-django-debug
+    language: python
+    title: DEBUG ligado nas configurações do Django
+    severity: medium
+    reference: CWE-489 · OWASP A05 Configuração incorreta
+    match:
+      assign: [DEBUG]
+      value: true
+      files: ["*settings*.py", "settings/*.py"]
+    explanation: >
+      Com DEBUG ligado, um erro mostra a qualquer visitante trechos do código, consultas e
+      configurações.
+    remediation: Leia o valor do ambiente, desligado por padrão.
+    example: |
+      DEBUG = os.getenv("DJANGO_DEBUG") == "1"
+
+  - id: python-template-injection
+    language: python
+    title: Template montado em tempo de execução
+    severity: high
+    severity_on_input: critical
+    reference: CWE-1336 · OWASP A03 Injeção
+    match:
+      call: [flask.render_template_string, jinja2.Template]
+      argument: dynamic
+    explanation: >
+      Se o texto do template vier de fora, a linguagem de template permite chegar até a execução de
+      comandos no servidor.
+    remediation: Use um template fixo e passe os dados como variáveis.
+    example: |
+      # Vulnerável
+      render_template_string("Olá " + nome)
+      # Corrigido
+      render_template_string("Olá {{ nome }}", nome=nome)
+
+  - id: python-path-traversal
+    language: python
+    title: Arquivo escolhido por quem faz a requisição
+    severity: high
+    reference: CWE-22 · OWASP A01 Controle de acesso
+    match:
+      call: [open, io.open, flask.send_file, os.remove, os.unlink, shutil.rmtree]
+      argument: user-input
+    explanation: >
+      Um nome como `../../etc/passwd` sai da pasta prevista e alcança outros arquivos do servidor.
+    remediation: >
+      Não use o nome recebido como caminho. Se precisar, limpe com secure_filename e confira que o
+      resultado continua dentro da pasta permitida.
+    example: |
+      nome = secure_filename(request.args["arquivo"])
+      return send_from_directory(PASTA, nome)
+
+  - id: python-ssrf
+    language: python
+    title: Endereço acessado vem da requisição
+    severity: medium
+    reference: CWE-918 · OWASP A10 SSRF
+    match:
+      call: [requests.get, requests.post, httpx.get, httpx.post, urllib.request.urlopen]
+      argument: user-input
+    explanation: >
+      Quem escolhe o endereço faz o seu servidor acessar a rede interna ou serviços que só ele
+      alcança.
+    remediation: >
+      Aceite apenas endereços de uma lista permitida e recuse IPs privados.
+    example: |
+      if urlparse(url).hostname not in HOSTS_PERMITIDOS:
+          abort(400)
+
+  - id: python-open-redirect
+    language: python
+    title: Redirecionamento para endereço recebido
+    severity: medium
+    reference: CWE-601 · OWASP A01 Controle de acesso
+    match:
+      call: [flask.redirect, django.shortcuts.redirect, django.http.HttpResponseRedirect]
+      argument: user-input
+    explanation: >
+      Um link do seu site passa a levar a um site falso, o que facilita golpes de phishing.
+    remediation: Redirecione apenas para caminhos do próprio site.
+    example: |
+      destino = request.args.get("next", "/")
+      if urlparse(destino).netloc:
+          destino = "/"
+
+  - id: lgpd-dado-pessoal-em-log
+    language: python
+    title: Dado pessoal ou senha escrito em log
+    severity: medium
+    reference: LGPD art. 46 · CWE-532
+    match:
+      call: [print, logging.debug, logging.info, logging.warning, logging.error, logging.exception]
+      method: [debug, info, warning, warn, error, exception, critical]
+      receiver: [log, logger, logging, _log, _logger, LOG, LOGGER]
+      argument: personal-data
+    explanation: >
+      Logs costumam ser guardados por muito tempo, copiados para outros serviços e lidos por mais
+      gente do que o banco de dados.
+    remediation: >
+      Não registre o valor. Se precisar identificar o registro, use o identificador interno.
+    example: |
+      # Vulnerável
+      logger.info("Login de %s", usuario.cpf)
+      # Corrigido
+      logger.info("Login do usuário %s", usuario.id)

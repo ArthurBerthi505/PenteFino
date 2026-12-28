@@ -69,12 +69,16 @@ def scan(
             "--deps/--no-deps", help="Confere as dependências no OSV.dev (envia nome e versão)."
         ),
     ] = True,
+    code: Annotated[
+        bool,
+        typer.Option("--code/--no-code", help="Procura padrões de código inseguro."),
+    ] = True,
 ) -> None:
-    """Procura segredos e dependências vulneráveis em PATH.
+    """Procura segredos, código inseguro e dependências vulneráveis em PATH.
 
     Sai com código 1 se houver achado crítico e 3 se alguma verificação não pôde ser feita.
     """
-    result = engine.scan(path, history=history, ignore=ignore, dependencies=dependencies)
+    result = engine.scan(path, history=history, ignore=ignore, dependencies=dependencies, code=code)
     if output_format is OutputFormat.JSON:
         typer.echo(json_report.render(result))
     else:

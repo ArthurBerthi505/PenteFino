@@ -1,0 +1,182 @@
+rules:
+  - id: web-sem-https
+    language: web
+    title: Site sem HTTPS
+    severity: high
+    reference: CWE-319 · OWASP A02 Falhas criptográficas
+    explanation: >
+      Sem HTTPS, senhas e cookies trafegam em texto aberto e podem ser lidos ou alterados no
+      caminho.
+    remediation: Ative HTTPS. Certificados do Let's Encrypt são gratuitos.
+    example: |
+      sudo certbot --nginx -d seusite.com.br
+
+  - id: web-http-sem-redirecionamento
+    language: web
+    title: HTTP não redireciona para HTTPS
+    severity: medium
+    reference: CWE-319
+    explanation: Quem digita o endereço sem https continua navegando sem proteção.
+    remediation: Redirecione todo acesso HTTP para HTTPS.
+    example: |
+      # nginx
+      server { listen 80; return 301 https://$host$request_uri; }
+
+  - id: web-certificado-invalido
+    language: web
+    title: Certificado HTTPS com problema
+    severity: high
+    reference: CWE-295
+    explanation: >
+      O navegador mostra um alerta de segurança, e os visitantes aprendem a ignorá-lo.
+    remediation: Emita um certificado válido para o domínio e renove antes de vencer.
+    example: |
+      sudo certbot renew
+
+  - id: web-sem-hsts
+    language: web
+    title: Cabeçalho Strict-Transport-Security ausente
+    severity: medium
+    reference: CWE-319 · OWASP A05 Configuração incorreta
+    explanation: >
+      Sem HSTS, o primeiro acesso pode ser desviado para HTTP antes de chegar ao HTTPS.
+    remediation: Envie o cabeçalho em todas as respostas HTTPS.
+    example: |
+      Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+  - id: web-hsts-curto
+    language: web
+    title: HSTS com prazo curto
+    severity: low
+    explanation: Com prazo curto, a proteção expira entre uma visita e outra.
+    remediation: Use pelo menos 6 meses; um ano é o recomendado.
+    example: |
+      Strict-Transport-Security: max-age=31536000
+
+  - id: web-sem-csp
+    language: web
+    title: Content-Security-Policy ausente
+    severity: medium
+    reference: CWE-693 · OWASP A05 Configuração incorreta
+    explanation: >
+      A CSP limita de onde a página carrega scripts, e reduz muito o estrago de uma falha de XSS.
+    remediation: Defina uma política restrita e ajuste conforme o que o site precisa.
+    example: |
+      Content-Security-Policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'
+
+  - id: web-csp-fraca
+    language: web
+    title: Content-Security-Policy permissiva
+    severity: low
+    reference: CWE-693
+    explanation: >
+      A política permite scripts embutidos, eval ou qualquer origem, o que anula boa parte da
+      proteção.
+    remediation: Remova 'unsafe-inline', 'unsafe-eval' e `*` de script-src; use nonce ou hash.
+    example: |
+      Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-ALEATORIO'
+
+  - id: web-clickjacking
+    language: web
+    title: Página pode ser embutida em outros sites
+    severity: medium
+    reference: CWE-1021
+    explanation: >
+      Um site malicioso mostra o seu dentro de um quadro invisível e faz o visitante clicar onde
+      não queria.
+    remediation: Proíba o enquadramento.
+    example: |
+      X-Frame-Options: DENY
+      Content-Security-Policy: frame-ancestors 'none'
+
+  - id: web-sem-nosniff
+    language: web
+    title: X-Content-Type-Options ausente
+    severity: low
+    reference: CWE-693
+    explanation: O navegador pode adivinhar o tipo de um arquivo e executar o que não deveria.
+    remediation: Envie o cabeçalho em todas as respostas.
+    example: |
+      X-Content-Type-Options: nosniff
+
+  - id: web-sem-referrer-policy
+    language: web
+    title: Referrer-Policy ausente
+    severity: low
+    explanation: >
+      Endereços internos, às vezes com dados na URL, podem ser enviados a outros sites.
+    remediation: Envie uma política de referência.
+    example: |
+      Referrer-Policy: strict-origin-when-cross-origin
+
+  - id: web-sem-permissions-policy
+    language: web
+    title: Permissions-Policy ausente
+    severity: info
+    explanation: A política desliga recursos do navegador, como câmera e localização, que o site não usa.
+    remediation: Desligue o que o site não precisa.
+    example: |
+      Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+  - id: web-cookie-sem-secure
+    language: web
+    title: Cookie sem a marca Secure
+    severity: medium
+    reference: CWE-614
+    explanation: O navegador pode enviar o cookie em uma conexão sem criptografia.
+    remediation: Marque o cookie como Secure.
+    example: |
+      Set-Cookie: sessao=...; Secure; HttpOnly; SameSite=Lax
+
+  - id: web-cookie-sem-httponly
+    language: web
+    title: Cookie de sessão acessível por JavaScript
+    severity: medium
+    reference: CWE-1004
+    explanation: Uma falha de XSS consegue ler o cookie e roubar a sessão.
+    remediation: Marque o cookie de sessão como HttpOnly.
+    example: |
+      Set-Cookie: sessao=...; Secure; HttpOnly; SameSite=Lax
+
+  - id: web-cookie-sem-samesite
+    language: web
+    title: Cookie sem SameSite
+    severity: low
+    reference: CWE-1275
+    explanation: Sem SameSite explícito, o cookie pode acompanhar requisições vindas de outros sites.
+    remediation: Defina SameSite=Lax ou Strict.
+    example: |
+      Set-Cookie: sessao=...; Secure; HttpOnly; SameSite=Lax
+
+  - id: web-cors-reflete-origem
+    language: web
+    title: CORS aceita qualquer site com credenciais
+    severity: high
+    reference: CWE-942 · OWASP A05 Configuração incorreta
+    explanation: >
+      Qualquer site que o usuário visitar consegue fazer requisições logadas no seu e ler as
+      respostas.
+    remediation: Devolva Access-Control-Allow-Origin só para origens de uma lista fixa.
+    example: |
+      Access-Control-Allow-Origin: https://app.seusite.com.br
+      Access-Control-Allow-Credentials: true
+
+  - id: web-cors-aberto
+    language: web
+    title: CORS aberto para qualquer origem
+    severity: info
+    explanation: Qualquer site pode ler esta resposta. É normal em APIs públicas.
+    remediation: Se a resposta tiver dados de usuários, limite as origens.
+    example: |
+      Access-Control-Allow-Origin: https://app.seusite.com.br
+
+  - id: web-versao-exposta
+    language: web
+    title: Versão do servidor exposta
+    severity: low
+    reference: CWE-200
+    explanation: Saber a versão ajuda a escolher um ataque conhecido.
+    remediation: Remova a versão dos cabeçalhos Server e X-Powered-By.
+    example: |
+      # nginx
+      server_tokens off;

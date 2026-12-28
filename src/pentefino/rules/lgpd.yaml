@@ -1,0 +1,17 @@
+rules:
+  - id: lgpd-cpf-no-codigo
+    language: any
+    title: CPF escrito no repositório
+    severity: medium
+    reference: LGPD art. 46
+    match:
+      regex: '(?<![\d.])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d-])'
+      validate: cpf
+    explanation: >
+      Um CPF válido no código ou em um arquivo de dados pode ser de uma pessoa real, e fica visível
+      para todos que têm acesso ao repositório, inclusive no histórico.
+    remediation: >
+      Troque por um dado fictício gerado para teste. Se for de uma pessoa real, avalie o incidente
+      com quem cuida de privacidade na sua empresa.
+    example: |
+      cpf_de_teste = "000.000.000-00"

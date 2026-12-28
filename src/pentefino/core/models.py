@@ -43,6 +43,10 @@ class Finding:
     snippet: str
     explanation: str
     remediation: str
+    example: str | None = None
+    """Exemplo de como corrigir."""
+    reference: str | None = None
+    """Categoria conhecida da falha (CWE, OWASP, LGPD)."""
     commit: str | None = None
     """Commit em que o achado entrou no histórico, quando ele está lá."""
     commit_date: str | None = None
