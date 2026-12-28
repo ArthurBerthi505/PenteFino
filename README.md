@@ -209,7 +209,8 @@ com GitHub, análise de repositórios e sites, relatórios e gráfico da nota. E
 comprova controlar (repositórios públicos em que pode escrever e domínios verificados), não guarda
 o seu código e permite apagar a conta e os dados.
 
-Ainda não há uma instância pública. Para hospedar a sua, em um Raspberry Pi ou uma VM, veja
+Ainda não há uma instância pública. Para hospedar a sua, na Vercel ou em contêineres (Raspberry Pi
+ou VM), veja
 [docs/hospedagem.md](https://github.com/ArthurBerthi505/PenteFino/blob/main/docs/hospedagem.md). A API e o worker estão em [server](https://github.com/ArthurBerthi505/PenteFino/tree/main/server) e as
 telas em [web](https://github.com/ArthurBerthi505/PenteFino/tree/main/web).
 

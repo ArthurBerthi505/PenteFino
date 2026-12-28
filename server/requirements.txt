@@ -25,6 +25,84 @@ anyio==4.16.0 \
     #   httpx
     #   httpx2
     #   starlette
+    #   vercel
+    #   vercel-blob
+    #   vercel-drives
+    #   vercel-internal-core
+    #   vercel-oidc
+    #   vercel-queue
+    #   vercel-sandbox
+    #   vercel-workflow
+cbor2==6.3.0 \
+    --hash=sha256:0078f68b5a652bf391cb03f8a25a20358faf667bf0bb9ef32d3c1f220ce174f8 \
+    --hash=sha256:037acb087ed47278489bf85ff36ec6dce82d3d7529568a2d9977e05c8717b8a8 \
+    --hash=sha256:07bc75c65a843b0ac4f3bb15533c993fd60c2ee934c6fc57361ae6530636c7c6 \
+    --hash=sha256:0ff787e28c623d0788f1ac13663220689c0ba3696d729c19485cd322a33740e8 \
+    --hash=sha256:1335ecfed5bb0df37460f7dc4d2f3ce10ae242924b2a8e529c481330784acd82 \
+    --hash=sha256:1533d5c1949a449ebc05dd8ebb85db097e26b479fd5b1634e765e4b8e8e3bc35 \
+    --hash=sha256:15c2e17287bd09cb30e1c534d32d6c9ef29b9eded18ebe4e6be9634cbe306834 \
+    --hash=sha256:184d7526837d6435ed2f7c198df1fa0ce9c1ffcadf78fe7875f6be9321e892de \
+    --hash=sha256:188953a34ccb75aa8eda79d30a030cd684b87cabc8d22b8b0b12b26eebfcd522 \
+    --hash=sha256:1f5c0c75c287d59a2ead3a05feecea1246d9c65d7324a59abb6935bfe7df9aef \
+    --hash=sha256:2aded9db2335a7396956f991d5eca77046c355a5ab586f8c718c92c375d67840 \
+    --hash=sha256:2b821cd271723248901f9796bf3c63b2b724e78482df86b4210e8eb293c01a3a \
+    --hash=sha256:377b587068ea97d8d7e992e7a77f20cc6726b2c151b5b7ef986dadca47d48c33 \
+    --hash=sha256:397b1c6a6709f79ab1419dfeb586042fb995c12ccfd0cb5ea9f9001d99cad690 \
+    --hash=sha256:3ca1f8070af8f44ea4a196b9b788818ebe9eb4345a130999201965c03e6b0713 \
+    --hash=sha256:449e98b5c0ac040bab58869f2ff70873d3bc13f9deb410502ca2a071ebc81eff \
+    --hash=sha256:49f02de4b57a139c3e7d0d114bd2f3131845afaec01a3d21df52b5b90b996572 \
+    --hash=sha256:4f160b662059cc30ced4436fca332f4c27d0259698a5bde8373c9c6f829aabdf \
+    --hash=sha256:541fa487422ed69b85f395dcd8bd36da138f76aa0766d65aecac64c1e6851f4c \
+    --hash=sha256:549495bf5df0e90060f2d29abf1a6fbd1bd6ce339da5b68d1e51aff3f1c00669 \
+    --hash=sha256:561284712838fe517abfce73f71dc2c72b5b38fde4a42be5f509d0d586856a23 \
+    --hash=sha256:58514b189113dad4c6192babd1a157bd45f6f6fb48b478ef5fc0d2a38c085b15 \
+    --hash=sha256:5f7c4e8cb1bdc3c138d6f0beb48762ae31c00cf4abae9fbfb41e76a941f2b0db \
+    --hash=sha256:64d3c99181ab0ac788c66ab6855aec0a4d8a2ae1de59907cee612339cf19a9f8 \
+    --hash=sha256:68faecfbeb247594b298cc0c79ccc00f2c7ad87c19430963032fdf424e740f4d \
+    --hash=sha256:6f6dc87b71b106189259d00360cb2b5556bb07ac3603a2808fcee8d88189f488 \
+    --hash=sha256:76ba2594041b90c29bae8d0079f29cbb3f86133b195e71ffecf1d8b3c40cd821 \
+    --hash=sha256:812cf7f2d59aca474eeeb09583821e7660d490ecb3f3a75b25aef773225aff9d \
+    --hash=sha256:82524380f5e4be63d6ffbcf74d98e9b41e8e29da0b7253069ea741c805772213 \
+    --hash=sha256:83511f59935b304169ef4c7b6a5ff36ef56514b72c6c6ec650aec4879e24f29a \
+    --hash=sha256:89512d266cdbb80cd4fae62672824b131c5d235e97f7490afcd0d47f7ff9ae6d \
+    --hash=sha256:8b1a04a575bcde18de582fdbcd872ffec83ebeb91bfada3fed2478040ad76059 \
+    --hash=sha256:8fb13bfca5df10b9b791a3d33d031c920e6b0d1d743abffd28e926585e2c40fc \
+    --hash=sha256:9253098c278540523cc27b9bedaf7d1d1655d2961b2ae1e6e43fc6592240016b \
+    --hash=sha256:92995bdfbde99e43a9ac173364042e835fd2ce729ad3f229e76eeac3f56d2e07 \
+    --hash=sha256:956f193a6fe3c7f5af9db9743230be7ef076ed39455eba84542bd54ebe77a8d8 \
+    --hash=sha256:96c0729e694f976f6c9ba728d703e36eaed8f3826b5e2c71f1d1c444fc44002b \
+    --hash=sha256:96f54a8900a0bb263916cb2064b4cbea9ba186c8a7519964ff2c74d00a001fc1 \
+    --hash=sha256:988cd609e31a3f88ea29cea60cc87a09d214664bf1f101477bea8db5e7b0b8c3 \
+    --hash=sha256:9acae7ac21cca02b67082700adcfad611622bf452de9d5376cbf71e651b2f387 \
+    --hash=sha256:aec4acb75daaa76d40cb5ba34762efcb2bbfecdfff53a7d8feea055bc4cb4ea3 \
+    --hash=sha256:af143bac7b11a199d0fb66f7cb9de15cb205bb466819dd22855910e52a8523e5 \
+    --hash=sha256:b3fccdf561b27d482d825844ce1b347775c703d792459d0f02a213c88dde3552 \
+    --hash=sha256:b6e428217e79f2f9d2cf5339b57b854ad1aa278ed8fb22978184efb1710811c1 \
+    --hash=sha256:bc50c4a25f2a8c5a8545ef9aac1cdc361acf874521fed75f97c637e7971e82fb \
+    --hash=sha256:bc85c16bcaed3bd6446509ac45a425877146437a608e9e867d4dbf40ea95072b \
+    --hash=sha256:c578dcac82e3befeb79d0dc8909ea89eed809a57dc131c4f874ce77d469fe37a \
+    --hash=sha256:c667dac2d30261c8b176507355702f28a6fff20fe499adf5e44c94f152cb0e9d \
+    --hash=sha256:c912a3b0f71594d0f6d3bf5ff36426d888f0d0bbfa91af52efc74a131b93c241 \
+    --hash=sha256:cd8daf6b6a49edb78bb5a90c59dcd2128e6d73671f8a42cd6ad2e054268e56a4 \
+    --hash=sha256:cf63051c8733187fb61332c26177a510a008a996ed2d80e77495e6d7c9c7927a \
+    --hash=sha256:d34621f0edc236e741fdc33846a212e1480b4b1b3a93fba108e6bd0b1e6b0827 \
+    --hash=sha256:d724f0d6e8da9c13c9462da7de0e08ab8aabebb4badac2acc42ce55fc8d9fbd5 \
+    --hash=sha256:d9ba80538ae3aae8ccd4748d1228c3e168fb8aa57aeb510c4662fe4453a68f18 \
+    --hash=sha256:da7e07f1b6211cd287ce8d3b3023edbf52f18e1a8cbcd6c2e85e97e4ccff3c00 \
+    --hash=sha256:ddeafc6f7f61cca8f276c7e3d9b5631a14f70f476ca9d03d099fd70021721c7f \
+    --hash=sha256:e27a28cad25365cd93a7e6ff0da23c9bab30ebe2942d4c0ffd05683de7c661ae \
+    --hash=sha256:e4e36d190fb55072640ac77dd8259c4f3adecbfe43bfc4f6e567f2eac5e0c334 \
+    --hash=sha256:e8be95a449543f2e0bff31d0e8819b3d20895ee32927384ae05782f92b3d63c7 \
+    --hash=sha256:ea0500a1d050d1b427ca723b7e262fd8a5499880323ee7b14ad3817d1e185862 \
+    --hash=sha256:ebe634e9fe6ae36b3fe1c42d280c4ecb368397efbcd497f8d5826d48e9093f1b \
+    --hash=sha256:f230528fb190c0bbd99b4d083d65b074f3a8e511fe8430e1e1740a4c7218a7d8 \
+    --hash=sha256:f67deeea9c0e0e110d33dd2075ba8665cb9e2b37ec7322ad177c7943e2196433 \
+    --hash=sha256:f82e4f891ffd297dd9a54ba34f556917f156b1dab1527640dfc74ae4c6562cf8 \
+    --hash=sha256:fd4d6b3533e966eec3fb33ce0f17e925fc09b512500ab7770867ebec7d7d5dc1 \
+    --hash=sha256:fda2b6a74f73ce4d47a0252e726f6fb2dd30cb70ba39ded74979822d7fa1e1ce
+    # via
+    #   vercel-sandbox
+    #   vercel-workflow
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e
@@ -211,7 +289,9 @@ cryptography==51.0.1 \
     --hash=sha256:f6fd4281d300fcdae8e26c8de037ad750eebba51a167199542d3b231992945eb \
     --hash=sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7 \
     --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd
-    # via pentefino-server
+    # via
+    #   pentefino-server
+    #   vercel-workflow
 dnspython==2.9.2 \
     --hash=sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9 \
     --hash=sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8
@@ -231,10 +311,21 @@ h11==0.16.0 \
     #   httpcore
     #   httpcore2
     #   uvicorn
+    #   wsproto
+h2==4.4.1 \
+    --hash=sha256:0e25f1462b23c9cb82d9eb02e28bc706dac2a68cb457c6a0d74d63c8a2a5d0e6 \
+    --hash=sha256:4e866ffb1a869ae14dd9b5e6beb5c24a13da0495ad72b65925ded182521c1516
+    # via httpx2
+hpack==4.2.0 \
+    --hash=sha256:0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0 \
+    --hash=sha256:858ac0b02280fa582b5080d68db0899c62a80375e0e5413a74970c5e518b6986
+    # via h2
 httpcore==1.0.9 \
     --hash=sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55 \
     --hash=sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8
-    # via httpx
+    # via
+    #   httpx
+    #   pentefino
 httpcore2==2.18.3 ; sys_platform != 'emscripten' \
     --hash=sha256:2858fe01d639a391f488c05ae5b25bf1dbda68a61ae334ec39eada14c47a16b4 \
     --hash=sha256:c954cda42cc5fc2b8ba7c1111135be79f063627b3b32e71c399c1b48b1d4dbc7
@@ -248,11 +339,27 @@ httpx==0.29.0 \
 httpx2==2.18.3 \
     --hash=sha256:8ea5f3a6ba1a0d6ad0f16d4de980a465e9bdeec9280d7c070489a83e08286c64 \
     --hash=sha256:be9122026a4477fca06babfa5f6f328e8c65049b40b3bd8544cf2b9cf7d3c1a0
-    # via anthropic
+    # via
+    #   anthropic
+    #   vercel
+    #   vercel-blob
+    #   vercel-cache
+    #   vercel-drives
+    #   vercel-internal-core
+    #   vercel-internal-telemetry
+    #   vercel-oidc
+    #   vercel-platform
+    #   vercel-queue
+    #   vercel-sandbox
+    #   vercel-workflow
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten' \
     --hash=sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60 \
     --hash=sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32
     # via httpx2
+hyperframe==6.2.1 \
+    --hash=sha256:2526f48201aab9a75fc3dd3a8d7aa59c261b0e2d9207b4117c09a3b3cd9bcfb2 \
+    --hash=sha256:658cb6ca4f0e58c48650f696e47f77cb4245c717f0ecb26b07eb6adabdc6f12f
+    # via h2
 idna==3.22 \
     --hash=sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed \
     --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
@@ -629,6 +736,12 @@ pydantic==2.14.4 \
     #   anthropic
     #   fastapi
     #   typer
+    #   vercel
+    #   vercel-blob
+    #   vercel-drives
+    #   vercel-platform
+    #   vercel-sandbox
+    #   vercel-workflow
 pydantic-core==2.50.5 \
     --hash=sha256:004c784d4642bd1112a9fa9a022543aa17793fd32004f7e903ee97df2086bad4 \
     --hash=sha256:00598ae680c6e4a17cda01910e49c0da8ce15610505e6c57cec3f15d83daef88 \
@@ -779,6 +892,14 @@ python-dateutil==4.0.0 \
     --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c \
     --hash=sha256:d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06
     # via croniter
+python-dotenv==1.2.5 \
+    --hash=sha256:073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300 \
+    --hash=sha256:1167a9181eac99aaee333b23145ef2c9c4f616bb079738aa7f4ccd2bbcaac245
+    # via vercel
+python-multipart==0.0.37 \
+    --hash=sha256:d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd \
+    --hash=sha256:fb853e2f2e160cd6139a296c638bb656ab78c5fd37ae07b73e50801b7d936808
+    # via vercel-queue
 pyyaml==6.0.5 \
     --hash=sha256:00c1e74dbc5ce2b78be70ec547d311b31b7598f8eb5b0375a5925431f7e6e71b \
     --hash=sha256:01bc28a0460b74fb5125d953cb8fcbccb5ecf56e8d8774d9f0f9e9e366181fb5 \
@@ -872,6 +993,10 @@ rq==3.1.0 \
     --hash=sha256:34c72fd08421a4271bc64257041ec1de3a82f0522e3b9434a1aa370e3910b71c \
     --hash=sha256:ba5c2411ea868d9c080207a89d6cd85f4d7a1e1daaf5e2941777a48c8df92a8c
     # via pentefino-server
+semver==3.2.2 \
+    --hash=sha256:7ae23e812c4c274ddc842d5a4283b24d0da11418c2957ffb0c29220c4c36012c \
+    --hash=sha256:ac792a1e542488942e6f13c86a5357c32aa2563a7c5f40b05fd5ff6ef6049dc1
+    # via vercel-workflow
 sentry-sdk==3.1.0 \
     --hash=sha256:9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687 \
     --hash=sha256:f1c58b825e0399a75b79b624011ad68df74569c4da6b7095d938d5b04639668b
@@ -991,6 +1116,7 @@ typing-extensions==4.16.0 \
     #   sqlalchemy
     #   starlette
     #   typing-inspection
+    #   vercel-workflow
 typing-inspection==0.4.5 \
     --hash=sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7 \
     --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
@@ -1011,6 +1137,167 @@ uvicorn==0.58.0 \
     --hash=sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e \
     --hash=sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f
     # via pentefino-server
+vercel==0.13.8 \
+    --hash=sha256:0e2c43af67e65819cc27452dc755ebbec6fc9d89cd46dde682d74c1f7835b454 \
+    --hash=sha256:b40a3b37e62e29e954f2f6a9ce4011122ce707e9fd8d2250fd72aa5ccd114e02
+    # via pentefino-server
+vercel-blob==0.6.6 \
+    --hash=sha256:157c5759ce294120feae3267e92412684d05b62b574929a84b7095f37ac11d49 \
+    --hash=sha256:d7decab3a371878e7898ad5610fb57d56135c9c098ec8d05249c9f8a3d6a08e5
+    # via vercel
+vercel-cache==0.9.1 \
+    --hash=sha256:8625ae570862b79cff977758c9ae2f2fc4670ad1e2857df5575aeeee8229be78 \
+    --hash=sha256:f028bc9a46fc432fe119485b2b4b1b206596c88736b39abb9146b80dd19a2eb0
+    # via
+    #   vercel
+    #   vercel-context
+vercel-context==0.1.0 \
+    --hash=sha256:5f63d9906ab6bb985f4ab2d70339a0aa816025ea2296aacfde263278a81f814b \
+    --hash=sha256:c8193aabdce0b4fa222cbca39cc265ab5016fbc38e1625124ebc48430a6715da
+    # via vercel
+vercel-cron==0.1.0 \
+    --hash=sha256:8812744875c8e4fd903a4637b76e6df7f3e5d3a2d4c06cc80d363c0a0cc9498f \
+    --hash=sha256:e924583f1103950673d1213bfd83515550117ba91aa8ed1f87df763d1deda568
+    # via vercel
+vercel-drives==0.3.0 \
+    --hash=sha256:042e99d1fd5b6662e392e9dc5c0a2102a39e6b54165568cce6b4d27d7214516c \
+    --hash=sha256:d82ced32448c3fb8fddb4ed8b1f23de7714e99304a451b029e9bcc5d49d0c590
+    # via vercel-sandbox
+vercel-headers==0.8.0 \
+    --hash=sha256:6cf3aa1cb34772c3c708db80dba86127dfffb683158459ea1ec193c3edd2d9c1 \
+    --hash=sha256:b565d966a4aff1a85410eed5f47e1edfa4c83a6d6b1870477d43bd78d16f16d5
+    # via
+    #   vercel
+    #   vercel-cache
+    #   vercel-context
+    #   vercel-oidc
+    #   vercel-queue
+    #   vercel-workflow
+vercel-internal-core==0.3.4 \
+    --hash=sha256:0721763ca0181c112536ae3bef2363115d06bf29fea6bc2e69b1932980399676 \
+    --hash=sha256:338619e6d515d8c41acf6e6b107f0ee72067ec0aa905f97e6a4ad588e8678e61
+    # via
+    #   vercel
+    #   vercel-blob
+    #   vercel-drives
+    #   vercel-platform
+    #   vercel-queue
+    #   vercel-sandbox
+    #   vercel-workflow
+vercel-internal-telemetry==0.9.2 \
+    --hash=sha256:090b9a3920d0c85295400295306eddb42669e7da5d2fc3b95d720adff1568e52 \
+    --hash=sha256:57e8832af276dc0908ffdbf72b7eda2f37a0a2c88e4d501b666e483596f79d62
+    # via
+    #   vercel
+    #   vercel-cache
+    #   vercel-platform
+vercel-oidc==0.13.1 \
+    --hash=sha256:83bba2990e367187c5b0ebd16c037d0b03d63bad35eafb9fb4a7411275a1fdc1 \
+    --hash=sha256:f32c29e95ad7cd4ac12a32fa89c946fcff732bb844e69a4f922df784cde388c6
+    # via
+    #   vercel
+    #   vercel-blob
+    #   vercel-drives
+    #   vercel-internal-telemetry
+    #   vercel-queue
+    #   vercel-sandbox
+    #   vercel-workflow
+vercel-platform==0.1.1 \
+    --hash=sha256:1230b35663d3dad1830a791e1d83104a90795a3398bdff46cfcbc789bf808c0c \
+    --hash=sha256:aa4508fb52d248d91f8b48f6a92302b31b340481db39ad98c7cbd024658b0d9c
+    # via vercel
+vercel-queue==0.11.6 \
+    --hash=sha256:4773b7025519819a167b4b285eb703ab9a2053403b265b7d20e8f2b622843e38 \
+    --hash=sha256:f54cc9e3f107e519d4ba52f28bf0e0ffd9390e020c72f1172a31781e717f64a7
+    # via
+    #   vercel
+    #   vercel-workflow
+vercel-sandbox==1.5.1 \
+    --hash=sha256:3c1814a34584a7ce7399a0dbec009d10d87ab089b26822ad97ddf37eb982360d \
+    --hash=sha256:b68aa1eb2e17655dbe8133955ea01760d29053e33adea8da124a3cceee623284
+    # via vercel
+vercel-workflow==0.13.6 \
+    --hash=sha256:ddcea789f07bcc4ee83a77b6aa362b87f40880127b47bbb4d51f1a76c407585d \
+    --hash=sha256:fbbdb19f94e9c37c92e93eaea3655de07e49c07470f843130ffba0d1ac88629c
+    # via vercel
+wsproto==1.3.2 \
+    --hash=sha256:61eea322cdf56e8cc904bd3ad7573359a242ba65688716b0710a5eb12beab584 \
+    --hash=sha256:b86885dcf294e15204919950f666e06ffc6c7c114ca900b060d6e16293528294
+    # via httpx2
+zstandard==0.26.0 ; python_full_version < '3.14' \
+    --hash=sha256:08af958d7648fe9b110509bc53562dfd69dd0fceaf4f1e63e45b5b6a49104ac4 \
+    --hash=sha256:11a4300b83d33dc531e33f2680750ed336af385c0b8a28152aa8b05cdfd92e82 \
+    --hash=sha256:131695e4f7ef607ff1654760998eac47f4e8170dfba1f48c13faadbd1aadeb4a \
+    --hash=sha256:18c9ec7ddfef93020c2b642a0ab7c18344aa0e3e74e17d74c202a33b97e41624 \
+    --hash=sha256:19a61594b67e64e95066802cdaae2fd4adeefd20cafd718d528a893a6a83efaa \
+    --hash=sha256:22edd4515816488af7e003d3e721d594a32432b11ee2fa3f5b97ad3e60a352e9 \
+    --hash=sha256:237f2b38d3d6ccf37d3f54d3da4e13c59e0c8e6146f67e18d9d343f60a5a4764 \
+    --hash=sha256:28b0d936b3dd34d22ad6d7500f5c6201ad0c3639c54d24e6ecacccc3a1ac684b \
+    --hash=sha256:2cb7962ce479924514f23a9c7504d1b15eb98c14838a9063b04596705d0cace1 \
+    --hash=sha256:2fb8c1988e6643fec7b845ae90440fe31db2488006540030433dbb324eb61125 \
+    --hash=sha256:34c9caa50062b88758b0b25db8c675b7d08d7c0a87cbacc1fdd0447dc2fe2285 \
+    --hash=sha256:3f68086548586d383636e038ee2f339ad1b977263c34676a3e7656ac710d160a \
+    --hash=sha256:40ab7c501076bc05905ca539789ee6c9edf3dc2743174d3cd9aef63fc047a297 \
+    --hash=sha256:419d5f49c3953c9b2989b2bfc105db06e7f0537546384ef0b8be158f5b24adf4 \
+    --hash=sha256:4859a288325d60e8d99d4ba0a598fd00920955a20ffd0a21ba549e9918ce6dca \
+    --hash=sha256:48e60b83d172f2f47223d906937d8a82e59c03cee79edea749e2cd90cb679f9d \
+    --hash=sha256:4a56175749d102f3201cd819b28999789c1725dcc86f09bf4c4110700ccf62d6 \
+    --hash=sha256:4c50581e2473f13daeb73be24ae18adc28c3a69f19b65ddaada52b792e8482b2 \
+    --hash=sha256:5515bb9e2d4e9704312ec1a04e40f715ff7a936b1f08453817ee4017b1fd456c \
+    --hash=sha256:5699cb9c4c3535ea9967cf1484d217257bb2fb61f05d38d991f33e4010b89dae \
+    --hash=sha256:56d2417264506e669ea3a2754d33a1caedc9afa6027f5efad8471d5ac4325827 \
+    --hash=sha256:5823ffe56821075f24e7984dc9cd4fb7dfd527f948bf5cad9a2d421177bf3290 \
+    --hash=sha256:58b4fa9905827814203bf1fa5049b66cf12da67e3fce25275531c66ee9c98d18 \
+    --hash=sha256:59090eccb002be2d67a6a2a1bc8e2bde04d69f8e1439ef46fca19d6bca9c26e4 \
+    --hash=sha256:596ecc9e7e78e80676ef4553531faca4b5bbc7e4023d6f7ee45ea35f233e100b \
+    --hash=sha256:646cb1aba54d54c16177332723d0c92e93ceb68a0887213260f6ebf55451bd51 \
+    --hash=sha256:64e541589189328c3faf6ec3b9a422c833dcad11e80cf9af7b2c1f21692bf36f \
+    --hash=sha256:6ea7a3dc311e73cdda23cf7e650a0b3a808a3ad404c63d5de0cd3cdbd9c4e232 \
+    --hash=sha256:6ea950ce724046e1d114bf8ce82d37816239ce6d0f89e2deb5c5066aa1a01f46 \
+    --hash=sha256:765358c9e7f8eb796c31bed656c33c8355cb8c739bb039baf080097b11a15c6d \
+    --hash=sha256:8146d16fd611a2abb2345fab943e45cfdadb19fb82775584b04a0289664fb1a7 \
+    --hash=sha256:820522a414bd1e3765496b37213c14aac6100999daa337f9a20cfb17dffb0fca \
+    --hash=sha256:8642dcadabef4e2fc110a0f5cebf83a354db74522e890d81892fddfe9cdf6dda \
+    --hash=sha256:884483bc654d345b70a8e219a5711967366d5ee9f5eb4e3e73702f66a0c6ed6d \
+    --hash=sha256:88a56cb98e85d682980ea6ae3e0774ab008a1ce86e92bf40abf28c533571f072 \
+    --hash=sha256:8aa531705ac0bb8936762cec617d1e5b1783760c3f7474a6ebcd76c3e39a0136 \
+    --hash=sha256:8f3c2f1d6231f4be641085015b3cb512c1bcef74eb6ff15704273ae1a394595e \
+    --hash=sha256:9289be721ddccf1f39a7fe85c4f8bf8484396c526ea85cbc3f6792552ca5f476 \
+    --hash=sha256:973a75a29051118f8dd6d373eba61b4edc608fe650fcc1dc444162dde7edc55a \
+    --hash=sha256:9741640beee1ec5a123466f6bb69d7f49be26064563b0a0c7a6940632abe6723 \
+    --hash=sha256:9dab9ce8a50f5cd8e70d4b1bf0cb05dca8ad0eda807d37828e8f51714e6ac57b \
+    --hash=sha256:9e8bab3f46895deceff6f1476d06023c691ba4915d3b40f593a93af30621212a \
+    --hash=sha256:9ee8f2c780ebbb80bc8e801f27a75d47a9472a278fc2135cca7cec4656e53b34 \
+    --hash=sha256:9f2a2efebc6f72c0615b9269ec8f7a24640fca12403e490881eed63c6be51033 \
+    --hash=sha256:9f7dd6bab087776a9394cd4246eada7d10e97dd98954ddf6b7756a4bff0f0543 \
+    --hash=sha256:a09cc4fdc5551e8bd28a560f74f294ec484b42c2d26de9dd14c9ae5782ab207c \
+    --hash=sha256:a4539443fb225204d6ea04179646e19c0b3760ee890804906e1af57515e335e9 \
+    --hash=sha256:a4de0f29ec49d182e0b86a657a02e8f322c1ef733d259337df7702e934ea5328 \
+    --hash=sha256:ad235ba0ef270cceb5a7edf7c3c6567d6a5535fb94a737c8e9b78c795cc68884 \
+    --hash=sha256:aeecbcb63c3aed682249e78a0a61f50a4d481c0e0eb835b8028750c26d8ef8b0 \
+    --hash=sha256:b0f19a6646610937fd4db50642bd5323da8e659f974c45258d13ad8890640f0d \
+    --hash=sha256:bf6634d6989100fbe0b6e9974b470ff489b5edc34e7e0f4b7f95c4792f0b9acf \
+    --hash=sha256:c2856159dcde1a6ece4ab31ca5583492fbc874560d0018ae75c5719cc7095e41 \
+    --hash=sha256:cb136e33ff75a31a96be92e134dff88c34e44b18f4c2d356e52f02ccb8cd02f3 \
+    --hash=sha256:cbb8aabd8e49d601656eae09aa23bc2a4d803eb49610fbd8c75434092f5d89d0 \
+    --hash=sha256:d1be22620cbd3b717f2c5c3b34cc5bfc7074bfa42965cab1754ceec27eb55576 \
+    --hash=sha256:d2bd5a40d403a69450469cb93716facb6d729a9d65f4ff2cfa985a2170336b7f \
+    --hash=sha256:d970a0804b7d20d0c1548c8f0b4f5f2e7893465d555cb986c226a2d029352a19 \
+    --hash=sha256:db06874cd71ca851e8f5b2dea1d56ee51662b4e192ebe31f0455dee564018ef7 \
+    --hash=sha256:df8111f0f6c215fd9adc7dca90249d72a6e01d34b190f0ee0f49d04cdab23e8e \
+    --hash=sha256:e1732caeb644828efabb0fd85efb1aaf835730911c04556419485d9e573c3e6c \
+    --hash=sha256:e26384afc96e885e17cc40884ebbb389fd797a85f254987e39ea5a0f8b64352d \
+    --hash=sha256:e3b8c6961ed400d3c3788f9c43dd2b5d413ee1c71756801a2ba2a27b11ff5e3c \
+    --hash=sha256:e7593028f738c1f104bf85f700e0508c0d2256fd3064a5cb2fce353e77a9a1c6 \
+    --hash=sha256:eb7f5669f1d076b3d468f57653bf1072ab7641424f6499c9cb1370f0d46b0d56 \
+    --hash=sha256:edb15f4ea68fe23c86cdc5c89debbdee4e2e7d8ace15c8e598916578365052d4 \
+    --hash=sha256:f2799ae95806458f023def8df394e75d72331ead9fd7ea18e63758738fbda1e8 \
+    --hash=sha256:f8512a3ab00919f3a0352a02478b342bf33f6e71909a07e68a30a87b16c96471 \
+    --hash=sha256:f873cd573201e6302e3292b061a4de6bfd3305050ddae4b33ae949270f592923 \
+    --hash=sha256:f8ef86226896ecfe9071cb8cb0570c923036eedf52e2701171de6f0bd3d7188d \
+    --hash=sha256:fe34197f93a054e3fd1504bef7cea8f3f2f96322b498b640c1b982044c3d5342 \
+    --hash=sha256:ffd9ee6428c49d5fdcc460584114bd52ef84d56897d085d3542d3e91072d283f
+    # via vercel-workflow
 
 # The following packages were excluded from the output:
 # pentefino
