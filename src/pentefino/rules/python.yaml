@@ -1,7 +1,7 @@
 rules:
   - id: python-sql-injection
     language: python
-    title: SQL montado com texto do programa
+    title: SQL montado juntando texto e valores
     severity: high
     severity_on_input: critical
     reference: CWE-89 · OWASP A03 Injeção
