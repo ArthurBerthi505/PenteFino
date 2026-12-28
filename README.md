@@ -191,7 +191,7 @@ Um segredo de verdade não deve ser ignorado: revogue antes.
 
 - Arquivos binários, arquivos maiores que 2 MB (20 MB para o `package-lock.json`) e links
   simbólicos. O relatório JSON lista cada um.
-- As pastas `.git`, `node_modules`, `.venv`, `venv`, `__pycache__`, `.mypy_cache`,
+- As pastas `.git`, `node_modules`, `.next`, `.venv`, `venv`, `__pycache__`, `.mypy_cache`,
   `.pytest_cache` e `.ruff_cache`.
 
 ## Limitações atuais
@@ -201,6 +201,17 @@ Um segredo de verdade não deve ser ignorado: revogue antes.
   mais longo.
 - Os arquivos `uv.lock`, `poetry.lock` e `yarn.lock` ainda não são lidos.
 - Um relatório sem achados não significa que o projeto está seguro.
+
+## Plataforma web
+
+Além da linha de comando, há uma plataforma para acompanhar a segurança ao longo do tempo: login
+com GitHub, análise de repositórios e sites, relatórios e gráfico da nota. Ela só analisa o que você
+comprova controlar (repositórios públicos em que pode escrever e domínios verificados), não guarda
+o seu código e permite apagar a conta e os dados.
+
+Ainda não há uma instância pública. Para hospedar a sua, em um Raspberry Pi ou uma VM, veja
+[docs/hospedagem.md](https://github.com/ArthurBerthi505/PenteFino/blob/main/docs/hospedagem.md). A API e o worker estão em [server](https://github.com/ArthurBerthi505/PenteFino/tree/main/server) e as
+telas em [web](https://github.com/ArthurBerthi505/PenteFino/tree/main/web).
 
 ## Como funciona
 
@@ -225,12 +236,15 @@ código analisado é só lido, nunca executado. Para publicar uma versão, veja
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev]" -e "./server[dev]"
 
 ruff check .
 ruff format --check .
 mypy
 pytest --cov=pentefino
+
+cd server && mypy && pytest --cov=pentefino_server   # plataforma: API e worker
+cd ../web && npm ci && npm run typecheck && npm run build   # plataforma: telas
 ```
 
 Os testes usam segredos falsos montados em tempo de execução (`tests/fake_secrets.py`). Não coloque
