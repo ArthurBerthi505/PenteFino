@@ -1,9 +1,9 @@
 # PenteFino
 
-Scanner de segurança que encontra segredos expostos e dependências vulneráveis no seu código e
-explica, em português, o risco e como corrigir.
+Scanner de segurança que encontra segredos expostos, código inseguro, dependências vulneráveis e
+falhas de configuração em sites, e explica, em português, o risco e como corrigir.
 
-> Em desenvolvimento (Fase 1). Ainda não está publicado no PyPI.
+> Em desenvolvimento. Ainda não está publicado no PyPI.
 
 ## Instalação
 
@@ -16,20 +16,71 @@ pip install .
 ## Uso
 
 ```bash
-pentefino scan .
-pentefino scan caminho/do/projeto --format json
-pentefino scan . --no-history   # só os arquivos atuais
-pentefino scan . --no-deps      # sem consultar o OSV.dev
+pentefino scan .                              # código, segredos, dependências e histórico
+pentefino scan . -f html -o relatorio.html    # relatório para enviar ou imprimir em PDF
+pentefino scan . --fail-on high               # falha o CI também com achados de gravidade alta
+pentefino scan . --no-history --no-deps       # só os arquivos atuais, sem consultar a internet
+pentefino site exemplo.com.br                 # configuração de um site
 ```
+
+| Formato (`--format`) | Para quê |
+| --- | --- |
+| `terminal` (padrão) | ler na hora |
+| `json` | integrar com outras ferramentas |
+| `html` | um arquivo só, com explicação e exemplo de correção de cada achado |
+| `markdown` | comentário de Pull Request |
 
 | Código de saída | Significado |
 | --- | --- |
-| 0 | Nenhum achado crítico |
-| 1 | Pelo menos um achado crítico (útil para barrar o CI) |
+| 0 | Nada com a gravidade de `--fail-on` (padrão: crítica) |
+| 1 | Há achado com essa gravidade ou pior |
 | 2 | Uso incorreto, por exemplo um caminho que não existe |
-| 3 | Sem achado crítico, mas uma verificação não pôde ser feita (OSV.dev fora do ar) |
+| 3 | Sem achado, mas uma verificação não pôde ser feita (OSV.dev ou o site fora do ar) |
 
-## O que detecta
+## Nota de A a F
+
+Todo relatório traz uma nota. Ela começa em 100 e perde pontos por achado (crítica 40, alta 15,
+média 7, baixa 2). Repetir a mesma falha pesa menos que ter falhas diferentes, e a pior gravidade
+limita o resultado: com uma falha crítica, a nota máxima é D. **A** vale 90 ou mais, **B** 75,
+**C** 60, **D** 40. Se alguma verificação não pôde ser feita, a nota sai marcada como parcial.
+
+## Código inseguro
+
+Analisa **Python** (pela árvore sintática, o que evita confundir comentário com código),
+**JavaScript/TypeScript** e **PHP**:
+
+| Falha | Exemplos |
+| --- | --- |
+| Injeção de SQL | comando montado com f-string, template ou concatenação |
+| Injeção de comando | `shell=True`, `os.system`, `exec`, `shell_exec` |
+| Execução de código | `eval`, `exec`, `new Function` |
+| XSS | `innerHTML`, `dangerouslySetInnerHTML`, `bypassSecurityTrust…`, `echo $_GET` |
+| Desserialização insegura | `pickle`, `yaml.load`, `unserialize` |
+| Criptografia e autenticação | MD5/SHA-1 em senha, certificado não conferido, JWT sem assinatura |
+| Acesso indevido | caminho de arquivo, endereço ou redirecionamento vindos da requisição |
+| LGPD | CPF válido no repositório; senha, CPF ou token escritos em log |
+| Configuração | depuração ligada no Flask e no Django |
+
+A gravidade sobe para **crítica** quando o valor perigoso vem visivelmente da requisição do
+usuário. Testes, código de terceiros (`vendor/`, `dist/`) e arquivos minificados ficam de fora
+desta análise, mas não da busca por segredos. `--no-code` desliga.
+
+As regras são arquivos YAML em [src/pentefino/rules](src/pentefino/rules), fáceis de ajustar e de
+receber contribuições.
+
+## Verificação de sites
+
+```bash
+pentefino site exemplo.com.br
+```
+
+Confere HTTPS e redirecionamento, certificado, HSTS, Content-Security-Policy, proteção contra
+enquadramento, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, marcas dos
+cookies, CORS e versão do servidor exposta. São requisições comuns, como as de um navegador: nada é
+explorado. **Use em sites seus ou que você tem autorização para avaliar.** Cabeçalhos valem para a
+página pedida; outras páginas do mesmo site podem responder diferente.
+
+## Segredos
 
 | Regra | Gravidade |
 | --- | --- |
@@ -120,8 +171,11 @@ Um segredo de verdade não deve ser ignorado: revogue antes.
 
 ## Limitações atuais
 
-Os arquivos `uv.lock`, `poetry.lock` e `yarn.lock` ainda não são lidos. Um relatório sem achados não significa que o
-projeto está seguro.
+- A análise de código olha um arquivo por vez e não acompanha um valor entre funções ou arquivos.
+  Ela erra para os dois lados: pode apontar um valor que já foi validado e deixar passar um caminho
+  mais longo.
+- Os arquivos `uv.lock`, `poetry.lock` e `yarn.lock` ainda não são lidos.
+- Um relatório sem achados não significa que o projeto está seguro.
 
 ## Desenvolvimento
 
