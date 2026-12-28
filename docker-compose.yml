@@ -64,6 +64,8 @@ services:
       PENTEFINO_EXPLANATIONS: ${PENTEFINO_EXPLANATIONS:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     tmpfs: ["/tmp"]
+    mem_limit: ${PENTEFINO_API_MEMORY:-1g}
+    pids_limit: 256
     depends_on:
       migrate: { condition: service_completed_successfully }
       queue: { condition: service_healthy }

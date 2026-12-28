@@ -17,6 +17,7 @@ from pentefino_server.db import SessionFactory
 from pentefino_server.domains import Verifier
 from pentefino_server.explain import Explainer
 from pentefino_server.github import GitHub
+from pentefino_server.limits import Gate
 from pentefino_server.models import LoginSession, User, now
 from pentefino_server.queue import JobQueue
 
@@ -33,6 +34,7 @@ class Services:
     queue: JobQueue
     verifier: Verifier
     explainer: Explainer
+    verifications: Gate
 
 
 def services(request: Request) -> Services:
@@ -74,6 +76,8 @@ def current_user(
         if session is not None and session.expires_at > now():
             user = db.get(User, session.user_id)
             if user is not None:
+                # Solta a conexão: a rota pode ainda esperar alguém de fora.
+                db.commit()
                 return user
     raise HTTPException(401, "entre com o GitHub para continuar")
 

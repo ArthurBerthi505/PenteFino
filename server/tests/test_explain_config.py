@@ -8,7 +8,7 @@ from alembic.runtime.migration import MigrationContext
 from conftest import Platform
 from pentefino_server.config import ConfigError, Settings
 from pentefino_server.db import make_engine, normalize_url
-from pentefino_server.explain import MODEL, catalog
+from pentefino_server.explain import FAILURE_PAUSE, MODEL, catalog
 from pentefino_server.models import Base
 
 
@@ -69,7 +69,13 @@ def test_refused_or_cut_answers_are_not_kept(platform: Platform) -> None:
     enable(platform, fake)
     client = platform.client("ana")
     path = "/api/rules/generic-secret/explanation"
-    assert [client.post(path).status_code for _ in range(3)] == [503, 503, 200]
+    moment = [0.0]
+    platform.app.state.services.explainer.clock = lambda: moment[0]
+    codes = []
+    for _ in range(3):
+        codes.append(client.post(path).status_code)
+        moment[0] += FAILURE_PAUSE + 1
+    assert codes == [503, 503, 200]
 
 
 def test_unknown_rules_cost_nothing(platform: Platform) -> None:

@@ -9,6 +9,7 @@ const SECTIONS: [string, string[]][] = [
       "Do GitHub: seu número de usuário, nome de usuário, nome e foto do perfil. Não pedimos e-mail.",
       "O token de acesso, cifrado. Ele só lê dados públicos.",
       "Os repositórios e domínios que você escolheu analisar.",
+      "Os horários das análises pedidas recentemente, para o limite por hora.",
       "Os relatórios: arquivo, linha, tipo da falha e o trecho com segredos já mascarados.",
     ],
   ],
