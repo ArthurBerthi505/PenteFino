@@ -1,5 +1,6 @@
 """Conexão com o banco (PostgreSQL em produção, SQLite para desenvolver e testar)."""
 
+import os
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event
@@ -21,8 +22,16 @@ def make_engine(url: str) -> Engine:
     # `hide_parameters`: um erro do banco não leva dados do pedido para o log.
     if not url.startswith("sqlite"):
         # Mais conexões do que threads da API, para uma requisição lenta não faltar às outras.
+        # Na Vercel há várias instâncias, cada uma com poucas conexões, e um agrupador na frente
+        # do banco: por isso não se preparam comandos no servidor.
+        serverless = bool(os.environ.get("VERCEL"))
         return create_engine(
-            url, pool_pre_ping=True, pool_size=10, max_overflow=40, hide_parameters=True
+            url,
+            pool_pre_ping=True,
+            pool_size=2 if serverless else 10,
+            max_overflow=8 if serverless else 40,
+            connect_args={"prepare_threshold": None} if serverless else {},
+            hide_parameters=True,
         )
 
     engine = create_engine(url, connect_args={"check_same_thread": False}, hide_parameters=True)

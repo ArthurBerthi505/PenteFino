@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 from cryptography.fernet import Fernet
 
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+VERCEL_SCAN_TIMEOUT = 240
+"""A função da Vercel dura no máximo 300 s no plano gratuito; a folga é para gravar o resultado."""
 
 
 class ConfigError(RuntimeError):
@@ -36,6 +38,8 @@ class Settings:
     """Explicações detalhadas pelo Claude. Precisa de credencial da API da Anthropic."""
     sentry_dsn: str | None = None
     development: bool = False
+    vercel: bool = False
+    """Rodando na Vercel: análise em um sandbox, sem worker nem fila."""
 
     @property
     def origin(self) -> str:
@@ -63,10 +67,23 @@ class Settings:
         def flag(name: str) -> bool:
             return text(name, "").lower() in ("1", "true", "on", "sim")
 
+        # A própria Vercel define `VERCEL` e o endereço do projeto; o Neon, `DATABASE_URL`.
+        vercel = flag("VERCEL")
+        database_url = text("PENTEFINO_DATABASE_URL", "")
+        base_url = text("PENTEFINO_BASE_URL", "")
+        timeout = number("PENTEFINO_SCAN_TIMEOUT", defaults.scan_timeout)
+        if vercel:
+            database_url = database_url or text("DATABASE_URL", "")
+            if not database_url or database_url.startswith("sqlite"):
+                raise ConfigError("na Vercel, defina DATABASE_URL com um PostgreSQL")
+            host = text("VERCEL_PROJECT_PRODUCTION_URL", "")
+            base_url = base_url or (f"https://{host}" if host else "")
+            timeout = min(timeout, VERCEL_SCAN_TIMEOUT)
+
         return cls(
-            database_url=text("PENTEFINO_DATABASE_URL", defaults.database_url),
+            database_url=database_url or defaults.database_url,
             redis_url=text("PENTEFINO_REDIS_URL", "") or None,
-            base_url=text("PENTEFINO_BASE_URL", defaults.base_url).rstrip("/"),
+            base_url=(base_url or defaults.base_url).rstrip("/"),
             encryption_key=text("PENTEFINO_ENCRYPTION_KEY", ""),
             github_client_id=text("GITHUB_CLIENT_ID", ""),
             github_client_secret=text("GITHUB_CLIENT_SECRET", ""),
@@ -74,11 +91,12 @@ class Settings:
             github_api_url=text("PENTEFINO_GITHUB_API_URL", defaults.github_api_url).rstrip("/"),
             git_url=text("PENTEFINO_GIT_URL", defaults.git_url).rstrip("/"),
             max_repo_mb=number("PENTEFINO_MAX_REPO_MB", defaults.max_repo_mb),
-            scan_timeout=number("PENTEFINO_SCAN_TIMEOUT", defaults.scan_timeout),
+            scan_timeout=timeout,
             scans_per_hour=number("PENTEFINO_SCANS_PER_HOUR", defaults.scans_per_hour),
             explanations=flag("PENTEFINO_EXPLANATIONS"),
             sentry_dsn=text("PENTEFINO_SENTRY_DSN", "") or None,
             development=text("PENTEFINO_ENV", "") == "development",
+            vercel=vercel,
         )
 
     def for_api(self) -> "Settings":

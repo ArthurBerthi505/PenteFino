@@ -23,6 +23,7 @@ dependencies = [
     "rq>=2",
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",
+    "vercel>=0.13",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +38,14 @@ dev = [
     "ruff>=0.6",
     "sentry-sdk>=3",
 ]
+
+# Na Vercel, o núcleo vem da pasta acima; ele ainda não está no PyPI.
+[tool.uv.sources]
+# `editable` é para o desenvolvimento; a Vercel instala com `--no-editable`.
+pentefino = { path = "..", editable = true }
+
+[tool.vercel.scripts]
+build = "python -m pentefino_server.vercel_build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pentefino_server"]

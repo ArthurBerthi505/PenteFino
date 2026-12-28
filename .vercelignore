@@ -1,0 +1,13 @@
+# O que a Vercel não precisa receber.
+.venv/
+.env
+.env.*
+*.db
+web/node_modules/
+web/.next/
+tests/
+server/tests/
+docs/demo.gif
+# São as dependências fixadas do Docker; na Vercel vale o server/pyproject.toml.
+server/requirements.in
+server/requirements.txt

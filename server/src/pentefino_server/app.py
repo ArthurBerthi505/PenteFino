@@ -1,12 +1,13 @@
 """Monta a API. `uvicorn pentefino_server.app:create_app --factory`."""
 
 from collections.abc import Awaitable, Callable
+from functools import partial
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from pentefino import __version__
-from pentefino_server import logs
+from pentefino_server import logs, vercel_scan
 from pentefino_server.api import account, auth, repositories, scans, sites
 from pentefino_server.api.deps import Services
 from pentefino_server.config import Settings
@@ -15,7 +16,7 @@ from pentefino_server.domains import Verifier
 from pentefino_server.explain import Explainer
 from pentefino_server.github import GitHub, GitHubError
 from pentefino_server.limits import Gate
-from pentefino_server.queue import JobQueue, RedisQueue, ThreadQueue
+from pentefino_server.queue import BackgroundQueue, JobQueue, RedisQueue, ThreadQueue
 from pentefino_server.worker import Worker
 
 CSRF_HEADER = "x-pentefino"
@@ -31,6 +32,11 @@ _HEADERS = {
 
 
 def _queue(settings: Settings, sessions: SessionFactory) -> JobQueue:
+    if settings.vercel:
+        scanner = partial(
+            vercel_scan.scan_repository_named, settings.git_url, timeout=settings.scan_timeout
+        )
+        return BackgroundQueue(Worker(settings, sessions, repositories=scanner).run)
     if settings.redis_url:
         return RedisQueue(settings.redis_url, settings.scan_timeout)
     return ThreadQueue(Worker(settings, sessions).run)
