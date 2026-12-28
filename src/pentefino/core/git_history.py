@@ -53,7 +53,7 @@ class Blob:
 
 def list_history(root: Path, ignored_dirs: frozenset[str]) -> History:
     """Lista cada versão distinta de arquivo em todos os branches e tags, da mais antiga à nova."""
-    git = _find_git()
+    git = find_git()
     if _run(git, root, "rev-parse", "--is-inside-work-tree").strip() != b"true":
         raise HistoryUnavailableError("a pasta não faz parte de uma árvore de trabalho Git")
     shallow = _run(git, root, "rev-parse", "--is-shallow-repository").strip() == b"true"
@@ -101,7 +101,7 @@ def list_history(root: Path, ignored_dirs: frozenset[str]) -> History:
 
 def read_blobs(root: Path, files: Sequence[HistoricalFile], max_bytes: int) -> Iterator[Blob]:
     """Lê o conteúdo de cada versão com um único processo `git cat-file`."""
-    command = _command(_find_git(), root, "cat-file", "--batch")
+    command = _command(find_git(), root, "cat-file", "--batch")
     with subprocess.Popen(  # noqa: S603 - argumentos fixos, sem shell
         command,
         stdin=subprocess.PIPE,
@@ -135,7 +135,7 @@ def _read_one(stream: IO[bytes], file: HistoricalFile, max_bytes: int) -> Blob:
     return Blob(file, data=data)
 
 
-def _find_git() -> str:
+def find_git() -> str:
     """Procura o git só em pastas absolutas do PATH.
 
     No Windows, chamar apenas `git` executaria um `git.exe` plantado na pasta atual, que pode ser

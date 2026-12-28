@@ -1,6 +1,6 @@
 import pytest
-from fake_secrets import FAKE
 
+from fake_secrets import FAKE
 from pentefino.core.models import Finding, Severity
 from pentefino.scanners.base import SourceFile
 from pentefino.scanners.secrets import SecretsScanner

@@ -1,0 +1,125 @@
+# Plataforma web do PenteFino. Guia: docs/hospedagem.md
+name: pentefino
+
+x-app: &app
+  image: pentefino-server
+  build:
+    context: .
+    dockerfile: server/Dockerfile
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# Só o que API e worker precisam. Os segredos do login ficam apenas na API.
+x-environment: &environment
+  PENTEFINO_DATABASE_URL: postgresql://pentefino:${POSTGRES_PASSWORD:?defina no .env}@db:5432/pentefino
+  PENTEFINO_REDIS_URL: redis://queue:6379/0
+  PENTEFINO_SCAN_TIMEOUT: ${PENTEFINO_SCAN_TIMEOUT:-600}
+  PENTEFINO_SENTRY_DSN: ${PENTEFINO_SENTRY_DSN:-}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pentefino
+      POSTGRES_USER: pentefino
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [dados]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pentefino"]
+      interval: 5s
+      retries: 20
+
+  queue:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    networks: [dados]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["python", "-m", "pentefino_server.migrate"]
+    environment: *environment
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [dados]
+
+  api:
+    <<: *app
+    environment:
+      <<: *environment
+      PENTEFINO_BASE_URL: ${PENTEFINO_BASE_URL:-http://localhost:3000}
+      PENTEFINO_ENCRYPTION_KEY: ${PENTEFINO_ENCRYPTION_KEY:?defina no .env}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?defina no .env}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?defina no .env}
+      PENTEFINO_MAX_REPO_MB: ${PENTEFINO_MAX_REPO_MB:-200}
+      PENTEFINO_SCANS_PER_HOUR: ${PENTEFINO_SCANS_PER_HOUR:-20}
+      PENTEFINO_EXPLANATIONS: ${PENTEFINO_EXPLANATIONS:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    tmpfs: ["/tmp"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      queue: { condition: service_healthy }
+    networks: [dados, frente, saida]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: ["rq", "worker", "--url", "redis://queue:6379/0", "pentefino"]
+    environment:
+      <<: *environment
+      HOME: /tmp
+    # O clone fica em memória e some junto com o contêiner.
+    tmpfs: ["/tmp:size=1g,mode=1777"]
+    mem_limit: ${PENTEFINO_WORKER_MEMORY:-3g}
+    cpus: ${PENTEFINO_WORKER_CPUS:-2}
+    pids_limit: 256
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      queue: { condition: service_healthy }
+    networks: [dados, saida]
+
+  web:
+    image: pentefino-web
+    build: ./web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+    # Só nesta máquina: para publicar, ponha um túnel ou um proxy com HTTPS na frente.
+    ports: ["${PENTEFINO_WEB_BIND:-127.0.0.1:3000}:3000"]
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [frente]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [web]
+    networks: [frente]
+
+networks:
+  dados:
+    internal: true # banco e fila não falam com a internet
+  frente: {}
+  saida: {} # GitHub e OSV.dev
+
+volumes:
+  db: {}

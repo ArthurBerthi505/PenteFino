@@ -2,9 +2,9 @@ import json
 from pathlib import Path
 
 import pytest
-from fake_secrets import FAKE
 from typer.testing import CliRunner
 
+from fake_secrets import FAKE
 from pentefino import __version__
 from pentefino.cli import app
 

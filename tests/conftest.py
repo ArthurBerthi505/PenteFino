@@ -3,8 +3,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-from fake_secrets import FAKE
 
+from fake_secrets import FAKE
 from pentefino.core import fetch, osv
 
 FIXTURES = Path(__file__).parent / "fixtures"

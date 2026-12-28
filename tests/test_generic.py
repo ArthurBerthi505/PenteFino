@@ -2,9 +2,9 @@ import time
 from pathlib import Path
 
 import pytest
+
 from fake_secrets import FAKE
 from git_helpers import commit, git
-
 from pentefino.core import engine
 from pentefino.core.models import Finding, Severity
 from pentefino.scanners.base import SourceFile

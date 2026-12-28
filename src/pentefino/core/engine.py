@@ -21,6 +21,7 @@ from pentefino.scanners.static import StaticScanner
 IGNORED_DIRS = frozenset(
     {
         ".git",
+        ".next",
         ".mypy_cache",
         ".pytest_cache",
         ".ruff_cache",

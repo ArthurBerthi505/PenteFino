@@ -1,0 +1,5 @@
+# Fonte de server/requirements.txt. Para atualizar:
+#   uv pip compile server/requirements.in --universal --generate-hashes --no-header \
+#     --no-emit-package pentefino --no-emit-package pentefino-server -o server/requirements.txt
+-e .
+-e ./server[explain,sentry]

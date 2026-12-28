@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import pytest
-from fake_secrets import FAKE
 
+from fake_secrets import FAKE
 from pentefino.core import engine, rules
 from pentefino.core.models import Severity
 from pentefino.scanners.base import SourceFile
