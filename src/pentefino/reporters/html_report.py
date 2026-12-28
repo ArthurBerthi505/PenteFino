@@ -81,7 +81,7 @@ def render(result: ScanResult, target: str, *, today: date | None = None) -> str
             headline += " (parcial: nem tudo pôde ser verificado)"
 
     counts = [
-        f"{total} {severity.label}"
+        f"{total} {severity.label}{'s' if total > 1 and severity is not Severity.INFO else ''}"
         for severity in sorted(Severity, reverse=True)
         if (total := sum(f.severity is severity for f in result.findings))
     ]

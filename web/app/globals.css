@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1c1b19;
+  --subtle: #66635c;
+  --border: #e3e1da;
+  --code: #f0efea;
+  --series: #257de0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --surface: #1f1f1c;
+    --text: #ecebe6;
+    --subtle: #a5a298;
+    --border: #33322d;
+    --code: #2a2925;
+    --series: #338ced;
+  }
+}
+
+@theme inline {
+  --color-page: var(--bg);
+  --color-card: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--subtle);
+  --color-line: var(--border);
+  --color-code: var(--code);
+  --color-series: var(--series);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--series);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-card p-5;
+  }
+  .button {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-lg border border-line bg-card px-3.5 py-2 text-sm font-medium hover:bg-code disabled:cursor-default disabled:opacity-60;
+  }
+  .button-primary {
+    @apply border-ink bg-ink text-page hover:opacity-90 hover:bg-ink;
+  }
+  .button-danger {
+    @apply border-red-700 text-red-700 dark:border-red-400 dark:text-red-400;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-sm;
+  }
+}
