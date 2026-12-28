@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from pentefino_server.api.common import history, owned, scan_summary, start_scan
+from pentefino_server.api.common import history, lock_user, owned, scan_summary, start_scan
 from pentefino_server.api.deps import AppServices, CurrentUser, Database, GitHubToken
 from pentefino_server.github import can_scan
 from pentefino_server.models import Repository
@@ -29,11 +29,9 @@ def _repository(db: Database, user: CurrentUser, item: Repository) -> dict[str, 
 def available(
     app: AppServices, db: Database, user: CurrentUser, token: GitHubToken
 ) -> list[dict[str, Any]]:
+    found = app.github.repositories(token)
     added = set(db.scalars(select(Repository.github_id).where(Repository.user_id == user.id)))
-    return [
-        {"full_name": item["full_name"], "added": item["id"] in added}
-        for item in app.github.repositories(token)
-    ]
+    return [{"full_name": item["full_name"], "added": item["id"] in added} for item in found]
 
 
 @router.get("/repositories")
@@ -51,6 +49,7 @@ def add(
     found = app.github.repository(token, body.full_name)
     if not can_scan(found):
         raise HTTPException(403, "só dá para analisar repositórios públicos em que você escreve")
+    lock_user(db, user)
     mine = db.scalars(select(Repository).where(Repository.user_id == user.id)).all()
     if any(item.github_id == found["id"] for item in mine):
         raise HTTPException(409, "esse repositório já está na lista")
@@ -78,6 +77,7 @@ def scan(
     identifier: int, app: AppServices, db: Database, user: CurrentUser, token: GitHubToken
 ) -> dict[str, Any]:
     item = owned(db, Repository, identifier, user)
+    db.commit()
     # Confere de novo a cada análise: permissão e visibilidade mudam.
     found = app.github.repository(token, item.full_name)
     if found.get("id") != item.github_id:

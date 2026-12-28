@@ -14,11 +14,13 @@ from pentefino_server.db import SessionFactory, make_session_factory
 from pentefino_server.domains import Verifier
 from pentefino_server.explain import Explainer
 from pentefino_server.github import GitHub, GitHubError
+from pentefino_server.limits import Gate
 from pentefino_server.queue import JobQueue, RedisQueue, ThreadQueue
 from pentefino_server.worker import Worker
 
 CSRF_HEADER = "x-pentefino"
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+MAX_VERIFICATIONS = 8
 _HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
@@ -61,6 +63,7 @@ def create_app(
         queue=queue or _queue(settings, sessions),
         verifier=verifier or Verifier(),
         explainer=explainer or Explainer(),
+        verifications=Gate(MAX_VERIFICATIONS),
     )
 
     @app.middleware("http")

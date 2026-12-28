@@ -9,7 +9,7 @@ from sqlalchemy import delete, select
 from pentefino_server.api.common import finding_data, findings_of, scan_summary
 from pentefino_server.api.deps import SESSION_COOKIE, AppServices, CurrentUser, Database
 from pentefino_server.crypto import decrypt
-from pentefino_server.models import Repository, Scan, Site, User
+from pentefino_server.models import Repository, Scan, ScanUsage, Site, User
 
 router = APIRouter(prefix="/api/me")
 
@@ -30,7 +30,9 @@ def export(db: Database, user: CurrentUser) -> JSONResponse:
     repositories = db.scalars(select(Repository).where(Repository.user_id == user.id))
     sites = db.scalars(select(Site).where(Site.user_id == user.id))
     scans = db.scalars(select(Scan).where(Scan.user_id == user.id).order_by(Scan.id))
+    usage = db.scalars(select(ScanUsage.created_at).where(ScanUsage.user_id == user.id))
     data = {
+        "analysis_requests": [moment.isoformat() for moment in usage],
         "account": {
             "github_id": user.github_id,
             "login": user.login,

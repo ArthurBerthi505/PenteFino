@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from pentefino_server.api.common import history, owned, scan_summary, start_scan
+from pentefino_server.api.common import history, lock_user, owned, scan_summary, start_scan
 from pentefino_server.api.deps import AppServices, CurrentUser, Database
 from pentefino_server.domains import FILE_PATH, DomainError, normalize_host, proof, txt_name
 from pentefino_server.models import Site, now
@@ -47,6 +47,7 @@ def add(body: NewSite, db: Database, user: CurrentUser) -> dict[str, Any]:
         host = normalize_host(body.address)
     except DomainError as error:
         raise HTTPException(422, str(error)) from None
+    lock_user(db, user)
     mine = db.scalars(select(Site).where(Site.user_id == user.id)).all()
     if any(site.host == host for site in mine):
         raise HTTPException(409, "esse site já está na lista")
@@ -72,7 +73,13 @@ def remove(identifier: int, db: Database, user: CurrentUser) -> None:
 @router.post("/{identifier}/verify")
 def verify(identifier: int, app: AppServices, db: Database, user: CurrentUser) -> dict[str, Any]:
     site = owned(db, Site, identifier, user)
-    if not app.verifier.verify(site.host, site.token):
+    # O site conferido pode demorar de propósito: sem conexão presa, e um pedido por pessoa.
+    db.commit()
+    with app.verifications.enter(user.id) as free:
+        if not free:
+            raise HTTPException(429, "há uma verificação em andamento; tente em instantes")
+        found = app.verifier.verify(site.host, site.token)
+    if not found:
         raise HTTPException(
             422,
             "a prova não foi encontrada. Um registro DNS pode levar alguns minutos para aparecer",

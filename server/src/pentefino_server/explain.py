@@ -4,6 +4,10 @@ Vai para a API só o texto da própria regra, que é público. Nenhum código, c
 usuário é enviado. É opcional: sem `PENTEFINO_EXPLANATIONS`, vale a explicação fixa de cada regra.
 """
 
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cache
 from typing import Any
@@ -14,9 +18,14 @@ from sqlalchemy.orm import Session
 from pentefino.core import rules
 from pentefino.scanners import generic, secrets
 from pentefino_server import logs
+from pentefino_server.limits import Gate
 from pentefino_server.models import RuleExplanation
 
 MODEL = "claude-opus-5-6"
+# Cada geração é cobrada: estes limites seguram o gasto e as threads.
+MAX_GENERATIONS = 3
+REQUESTS_PER_HOUR = 10
+FAILURE_PAUSE = 300.0
 
 _SYSTEM = """\
 Você explica falhas de segurança para quem está começando a programar, em português do Brasil.
@@ -90,8 +99,34 @@ def _prompt(rule: RuleText) -> str:
 class Explainer:
     """`client` é um `anthropic.Anthropic`; sem ele, um é criado no primeiro uso."""
 
-    def __init__(self, client: Any = None) -> None:
+    def __init__(self, client: Any = None, clock: Callable[[], float] = time.monotonic) -> None:
         self.client = client
+        self.clock = clock
+        self._gate = Gate(MAX_GENERATIONS)
+        self._lock = threading.Lock()
+        self._paused: dict[str, float] = {}
+        self._requests: dict[int, list[float]] = {}
+
+    @contextmanager
+    def allow(self, rule_id: str, user_id: int) -> Iterator[None]:
+        """Uma geração por regra, poucas por pessoa, e uma pausa depois de uma falha."""
+        with self._gate.enter(rule_id) as free:
+            if not free:
+                raise ExplanationUnavailable("há explicações sendo geradas; tente em instantes")
+            with self._lock:
+                moment = self.clock()
+                if self._paused.get(rule_id, 0) > moment:
+                    raise ExplanationUnavailable("não deu para gerar agora; tente mais tarde")
+                recent = [at for at in self._requests.get(user_id, []) if at > moment - 3600]
+                if len(recent) >= REQUESTS_PER_HOUR:
+                    raise ExplanationUnavailable("muitas explicações pedidas; tente mais tarde")
+                self._requests[user_id] = [*recent, moment]
+            try:
+                yield
+            except ExplanationUnavailable:
+                with self._lock:
+                    self._paused[rule_id] = self.clock() + FAILURE_PAUSE
+                raise
 
     def generate(self, rule: RuleText) -> tuple[str, str]:
         """Devolve o texto e o modelo que o escreveu."""
@@ -135,13 +170,17 @@ class Explainer:
         return text, str(response.model)
 
 
-def explanation_for(db: Session, rule_id: str, explainer: Explainer) -> RuleExplanation:
+def explanation_for(
+    db: Session, rule_id: str, explainer: Explainer, user_id: int
+) -> RuleExplanation:
     """Do cache ou, na primeira vez, gerada agora. `KeyError` se a regra não existe."""
     rule = catalog()[rule_id]
     cached = db.get(RuleExplanation, rule_id)
     if cached is not None:
         return cached
-    text, model = explainer.generate(rule)
+    db.commit()  # a geração demora: sem conexão presa enquanto isso
+    with explainer.allow(rule_id, user_id):
+        text, model = explainer.generate(rule)
     entry = RuleExplanation(rule_id=rule_id, text=text, model=model)
     db.add(entry)
     try:

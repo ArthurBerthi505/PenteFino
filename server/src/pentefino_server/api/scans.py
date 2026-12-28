@@ -106,7 +106,7 @@ def explain(rule_id: str, app: AppServices, db: Database, user: CurrentUser) -> 
     if not app.settings.explanations:
         raise HTTPException(404, "as explicações detalhadas estão desligadas neste servidor")
     try:
-        found = explanation_for(db, rule_id, app.explainer)
+        found = explanation_for(db, rule_id, app.explainer, user.id)
     except KeyError:
         raise HTTPException(404, "regra desconhecida") from None
     except ExplanationUnavailable as error:

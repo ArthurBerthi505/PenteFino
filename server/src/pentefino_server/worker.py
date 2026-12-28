@@ -41,7 +41,8 @@ SiteScanner = Callable[[str], ScanResult]
 
 def _check_site(host: str) -> ScanResult:
     # `allow_private=False`: um domínio não consegue apontar o worker para a rede interna.
-    return web_headers.check(host, allow_private=False)
+    # `within`: nem mandar o worker analisar o site de outra pessoa com um redirecionamento.
+    return web_headers.check(host, allow_private=False, within=host)
 
 
 @dataclass(slots=True)

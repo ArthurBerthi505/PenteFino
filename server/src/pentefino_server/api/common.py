@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from pentefino.core.models import Severity
@@ -17,6 +17,7 @@ from pentefino_server.models import (
     FindingRow,
     Repository,
     Scan,
+    ScanUsage,
     Site,
     User,
     now,
@@ -34,6 +35,14 @@ def owned[Row: (Repository, Site, Scan)](
     if row is None:
         raise HTTPException(404, "não encontrado")
     return row
+
+
+def lock_user(db: Session, user: User) -> None:
+    """Uma alteração por vez para o mesmo usuário, até o commit, para contar e gravar sem corrida.
+
+    O `UPDATE` que não muda nada trava a linha no PostgreSQL e o banco inteiro no SQLite.
+    """
+    db.execute(update(User).where(User.id == user.id).values(github_id=User.github_id))
 
 
 def expire_stale(db: Session, user: User, timeout: int) -> None:
@@ -63,6 +72,7 @@ def start_scan(
     site: Site | None = None,
 ) -> Scan:
     expire_stale(db, user, app.settings.scan_timeout)
+    lock_user(db, user)
     mine = select(func.count()).select_from(Scan).where(Scan.user_id == user.id)
     same = (
         Scan.repository_id == repository.id
@@ -73,7 +83,9 @@ def start_scan(
         raise HTTPException(409, "já há uma análise em andamento para este alvo")
     if (db.scalar(mine.where(Scan.status.in_(ACTIVE))) or 0) >= MAX_ACTIVE_SCANS:
         raise HTTPException(429, "espere as análises em andamento terminarem")
-    recent = db.scalar(mine.where(Scan.created_at > now() - timedelta(hours=1))) or 0
+    used = ScanUsage.user_id == user.id
+    db.execute(delete(ScanUsage).where(used, ScanUsage.created_at <= now() - timedelta(hours=1)))
+    recent = db.scalar(select(func.count()).select_from(ScanUsage).where(used)) or 0
     if recent >= app.settings.scans_per_hour:
         raise HTTPException(429, "limite de análises por hora atingido")
 
@@ -83,7 +95,7 @@ def start_scan(
         site_id=site.id if site else None,
         target=repository.full_name if repository else (site.host if site else ""),
     )
-    db.add(scan)
+    db.add_all([scan, ScanUsage(user_id=user.id)])
     db.commit()
     try:
         app.queue.enqueue(scan.id)

@@ -18,10 +18,14 @@ def normalize_url(url: str) -> str:
 
 def make_engine(url: str) -> Engine:
     url = normalize_url(url)
+    # `hide_parameters`: um erro do banco não leva dados do pedido para o log.
     if not url.startswith("sqlite"):
-        return create_engine(url, pool_pre_ping=True)
+        # Mais conexões do que threads da API, para uma requisição lenta não faltar às outras.
+        return create_engine(
+            url, pool_pre_ping=True, pool_size=10, max_overflow=40, hide_parameters=True
+        )
 
-    engine = create_engine(url, connect_args={"check_same_thread": False})
+    engine = create_engine(url, connect_args={"check_same_thread": False}, hide_parameters=True)
 
     @event.listens_for(engine, "connect")
     def enforce_foreign_keys(connection: Any, record: Any) -> None:

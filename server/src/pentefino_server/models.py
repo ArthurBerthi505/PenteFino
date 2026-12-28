@@ -131,6 +131,16 @@ class Scan(Base):
     error: Mapped[str | None] = mapped_column(String(500))
 
 
+class ScanUsage(Base):
+    """Quando cada análise foi pedida. Fora de `Scan`: apagar um alvo não zera o limite."""
+
+    __tablename__ = "scan_usage"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = _owner()
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
 class FindingRow(Base):
     """Um achado. Guarda só o trecho já mascarado; o código analisado nunca é gravado."""
 

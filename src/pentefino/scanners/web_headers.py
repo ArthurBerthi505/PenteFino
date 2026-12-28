@@ -75,20 +75,31 @@ def _is_weak_csp(directives: dict[str, list[str]]) -> bool:
     return any(source in ("*", "http:", "https:", "data:") for source in sources)
 
 
+def _inside(url: httpx.URL, domain: str) -> bool:
+    """O próprio domínio ou um subdomínio dele."""
+    host = url.raw_host.decode("ascii").lower().rstrip(".")
+    return host == domain or host.endswith(f".{domain}")
+
+
+def _check_hsts(report: _Report, response: fetch.Response) -> None:
+    url = response.url
+    if not url.startswith("https://"):
+        return
+    hsts = response.headers.get("strict-transport-security")
+    if hsts is None:
+        report.add("web-sem-hsts", url, "Strict-Transport-Security: ausente")
+        return
+    age = re.search(r"max-age\s*=\s*\"?(\d+)", hsts, re.IGNORECASE)
+    if not age or int(age[1]) < MIN_HSTS_SECONDS:
+        report.add("web-hsts-curto", url, f"Strict-Transport-Security: {hsts}")
+
+
 def _check_headers(report: _Report, response: fetch.Response) -> None:
     url, headers = response.url, response.headers
-    https = url.startswith("https://")
     content_type = headers.get("content-type", "")
     is_page = not content_type or "html" in content_type
 
-    if https:
-        hsts = headers.get("strict-transport-security")
-        if hsts is None:
-            report.add("web-sem-hsts", url, "Strict-Transport-Security: ausente")
-        else:
-            age = re.search(r"max-age\s*=\s*\"?(\d+)", hsts, re.IGNORECASE)
-            if not age or int(age[1]) < MIN_HSTS_SECONDS:
-                report.add("web-hsts-curto", url, f"Strict-Transport-Security: {hsts}")
+    _check_hsts(report, response)
 
     if "nosniff" not in headers.get("x-content-type-options", "").lower():
         report.add("web-sem-nosniff", url, "X-Content-Type-Options: ausente")
@@ -152,10 +163,15 @@ def check(
     address: str,
     *,
     allow_private: bool = True,
+    within: str | None = None,
     transport: httpx.BaseTransport | None = None,
     resolver: fetch.Resolver = fetch.resolve,
 ) -> ScanResult:
-    """Confere o site em `address`. Sem `http://` ou `https://`, tenta HTTPS primeiro."""
+    """Confere o site em `address`. Sem `http://` ou `https://`, tenta HTTPS primeiro.
+
+    Com `within`, os redirecionamentos só são seguidos dentro desse domínio: quem provou o controle
+    de um domínio não ganha, com um redirecionamento, o direito de analisar outro.
+    """
     explicit = "://" in address
     url = address if explicit else f"https://{address}"
     report = _Report()
@@ -167,6 +183,7 @@ def check(
             allow_private=allow_private,
             headers={"Origin": PROBE_ORIGIN, "Accept": "text/html,*/*"},
             follow=follow,
+            may_follow=None if within is None else lambda url: _inside(url, within),
             transport=transport,
             resolver=resolver,
         )
@@ -206,7 +223,18 @@ def check(
                         f"HTTP respondeu {plain.status} sem redirecionar para HTTPS",
                     )
 
-    _check_headers(report, response)
+    location = response.headers.get("location")
+    if within is not None and response.status in fetch.REDIRECTS and location:
+        # A página está em outro domínio: só o que o domínio verificado respondeu é conferido.
+        other = httpx.URL(response.url).join(location).host
+        result.warnings.append(
+            f"O site redireciona para {other}, fora do domínio verificado: essa página não foi "
+            "conferida."
+        )
+        result.incomplete = True
+        _check_hsts(report, response)
+    else:
+        _check_headers(report, response)
     _check_cookies(report, response)
     result.findings = sorted(report.findings, key=lambda f: (-f.severity, f.rule_id, f.snippet))
     return result

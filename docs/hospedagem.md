@@ -65,8 +65,8 @@ Com `PENTEFINO_EXPLANATIONS=true` e `ANTHROPIC_API_KEY` no `.env`, o relatório 
 "Explicar melhor", respondido pelo Claude (`claude-opus-5-6`).
 
 - Só o texto da regra é enviado: nunca código, caminhos ou dados de usuário.
-- Cada regra é gerada uma vez e guardada no banco, então o gasto é limitado ao número de regras
-  (cerca de 60).
+- Cada regra é gerada uma vez e guardada no banco (são cerca de 60). Uma falha pausa a regra por
+  alguns minutos, e cada pessoa pode pedir até 10 gerações por hora.
 - É cobrado pela Anthropic, na conta da chave. O modelo exige retenção de dados de 30 dias na
   organização.
 

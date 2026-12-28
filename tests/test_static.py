@@ -1,5 +1,6 @@
 """Regras de análise de código: o que cada uma pega e o que deixa passar."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -312,10 +313,57 @@ def test_snippet_never_shows_sensitive_values(line: str, hidden: str) -> None:
     assert hidden not in redact(line)
 
 
-def test_snippet_keeps_the_code_readable() -> None:
-    line = 'password = request.args["password"]'
+# Montado em tempo de execução, para o arquivo não parecer ter uma senha.
+HIDDEN = "Zq9" + "ocultar"
 
+
+# Nenhum destes textos tem formato de segredo: quem esconde é o contexto da linha.
+@pytest.mark.parametrize(
+    "template",
+    [
+        'requests.get(url, auth=("admin", "@"), verify=False)',
+        'auth=("admin", "@key")',
+        'os.system("mysqldump -p@ banco > dump.sql")',
+        'os.system("mysqldump -u root -p@ " + db)',
+        'requests.get("https://:@@host/x", verify=False)',
+        'DB_PASSWORD = "frase @ com espacos"; eval(x)',
+        'password = "@$1"',
+        'password = "@"',
+        'subprocess.run(f"curl -u admin:@ {url}", shell=True)',
+        'requests.get("https://api.x.com/a?token=@", verify=False)',
+        'smtp.login("eu@dominio.com", "@")',
+        '$conn = mysqli_connect("localhost", "root", "@");',
+        'password = """@',
+        'password = request.form.get("password", "@")',
+        'log.info(f"senha @ {x}")',
+    ],
+)
+def test_snippet_masks_literals_on_sensitive_lines(template: str) -> None:
+    # O marcador é o `@` que não faz parte de um endereço ou de um e-mail.
+    line = re.sub(r"@(?!host|dominio)", HIDDEN, template)
+
+    assert HIDDEN in line
+    assert HIDDEN not in redact(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'password = request.args["password"]',
+        'token = os.environ.get("API_TOKEN")',
+        'eval(data["password"])',
+        "os.system('ping ' + request.args['host'])",
+    ],
+)
+def test_snippet_keeps_the_code_readable(line: str) -> None:
     assert redact(line) == line
+
+
+def test_snippet_keeps_the_shape_of_sql_and_interpolations() -> None:
+    query = """run(f"SELECT * FROM u WHERE login='{user}' AND senha='{senha}'")"""
+
+    assert redact(query) == query
+    assert redact('log.info(f"senha: {senha}")') == 'log.info(f"****{senha}")'
 
 
 def test_ignore_id_survives_moved_lines_and_hides_nothing_else(tmp_path: Path) -> None:
