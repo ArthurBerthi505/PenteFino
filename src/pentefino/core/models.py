@@ -55,7 +55,7 @@ class Finding:
 
     @property
     def id(self) -> str:
-        """Código usado no `.vulnradarignore`, que é um arquivo versionado.
+        """Código usado no `.pentefinoignore`, que é um arquivo versionado.
 
         Para chaves longas e aleatórias vem do valor, e continua o mesmo se o arquivo mudar. Para
         o que pode ser uma senha fraca vem do `anchor`: um hash do valor permitiria adivinhá-la.
@@ -94,7 +94,7 @@ class ScanResult:
     """`None` quando o histórico não foi analisado."""
     warnings: list[str] = field(default_factory=list)
     ignored: list[Finding] = field(default_factory=list)
-    """Achados calados pelo `.vulnradarignore`. Não contam para o código de saída."""
+    """Achados calados pelo `.pentefinoignore`. Não contam para o código de saída."""
     dependencies_checked: int | None = None
     """`None` quando nenhuma dependência foi conferida."""
     incomplete: bool = False

@@ -77,7 +77,7 @@ def list_history(root: Path, ignored_dirs: frozenset[str]) -> History:
 
     commits = 0
     commit = date = ""
-    # O mesmo conteúdo em outro caminho conta de novo: um dos dois pode estar no .vulnradarignore.
+    # O mesmo conteúdo em outro caminho conta de novo: um dos dois pode estar no .pentefinoignore.
     seen: set[tuple[str, str]] = set()
     files: list[HistoricalFile] = []
     tokens = iter(output.decode("utf-8", errors="replace").split("\0"))

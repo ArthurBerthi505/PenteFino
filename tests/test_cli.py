@@ -5,8 +5,8 @@ import pytest
 from fake_secrets import FAKE
 from typer.testing import CliRunner
 
-from vulnradar import __version__
-from vulnradar.cli import app
+from pentefino import __version__
+from pentefino.cli import app
 
 runner = CliRunner()
 
@@ -73,4 +73,4 @@ def test_missing_path_exits_with_usage_error(tmp_path: Path) -> None:
 def test_version() -> None:
     result = runner.invoke(app, ["--version"])
 
-    assert result.output.strip() == f"vulnradar {__version__}"
+    assert result.output.strip() == f"pentefino {__version__}"

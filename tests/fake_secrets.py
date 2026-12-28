@@ -1,7 +1,7 @@
 """Segredos falsos, montados em tempo de execução.
 
 Nenhum arquivo do repositório contém um valor completo: assim a proteção de push do GitHub não
-bloqueia o envio e o VulnRadar pode analisar o próprio código.
+bloqueia o envio e o PenteFino pode analisar o próprio código.
 """
 
 FAKE = {

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "vulnradar"
+name = "pentefino"
 dynamic = ["version"]
 description = "Scanner de segurança que explica, em português, cada falha encontrada e como corrigir."
 readme = "README.md"
@@ -29,13 +29,13 @@ dev = [
 ]
 
 [project.scripts]
-vulnradar = "vulnradar.cli:app"
+pentefino = "pentefino.cli:app"
 
 [tool.hatch.version]
-path = "src/vulnradar/__init__.py"
+path = "src/pentefino/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/vulnradar"]
+packages = ["src/pentefino"]
 
 [tool.ruff]
 line-length = 100

@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.padding import Padding
 from rich.text import Text
 
-from vulnradar.core.models import Finding, ScanResult, Severity
+from pentefino.core.models import Finding, ScanResult, Severity
 
 _STYLES = {
     Severity.CRITICAL: "bold white on red",
@@ -47,10 +47,10 @@ def render(result: ScanResult, console: Console) -> None:
     console.print(Text(f"{details}."))
     if result.ignored:
         total = _count(len(result.ignored), "achado ignorado", "achados ignorados")
-        console.print(Text(f"{total} pelo .vulnradarignore (veja com --no-ignore)."))
+        console.print(Text(f"{total} pelo .pentefinoignore (veja com --no-ignore)."))
     if result.findings:
         console.print(
-            Text("É um falso positivo? Copie a linha id:... dele para o arquivo .vulnradarignore.")
+            Text("É um falso positivo? Copie a linha id:... dele para o arquivo .pentefinoignore.")
         )
     for warning in result.warnings:
         console.print(Text(f"Atenção: {_printable(warning)}", style="yellow"))
@@ -68,7 +68,7 @@ def _origin(finding: Finding) -> str:
 def _summary(result: ScanResult) -> str:
     if not result.findings:
         if result.ignored:
-            return "Nenhum achado fora do .vulnradarignore."
+            return "Nenhum achado fora do .pentefinoignore."
         return "Nenhum problema foi encontrado nas verificações feitas."
     parts = []
     for severity in sorted(Severity, reverse=True):

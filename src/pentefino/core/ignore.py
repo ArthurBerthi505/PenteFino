@@ -1,4 +1,4 @@
-"""O arquivo `.vulnradarignore`, para calar falsos positivos.
+"""O arquivo `.pentefinoignore`, para calar falsos positivos.
 
 Cada linha é um padrão de caminho, com a mesma sintaxe do `.gitignore`, ou `id:<código>` para um
 achado específico. O que for ignorado continua contado no relatório: nada some em silêncio.
@@ -9,9 +9,9 @@ from dataclasses import dataclass
 
 from pathspec import GitIgnoreSpec
 
-from vulnradar.core.models import Finding
+from pentefino.core.models import Finding
 
-IGNORE_FILE = ".vulnradarignore"
+IGNORE_FILE = ".pentefinoignore"
 _ID_LINE = re.compile(r"id:([0-9a-f]{16})(?:\s+#.*)?")
 
 

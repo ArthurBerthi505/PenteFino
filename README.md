@@ -1,4 +1,4 @@
-# VulnRadar
+# PenteFino
 
 Scanner de segurança que encontra segredos expostos e dependências vulneráveis no seu código e
 explica, em português, o risco e como corrigir.
@@ -16,10 +16,10 @@ pip install .
 ## Uso
 
 ```bash
-vulnradar scan .
-vulnradar scan caminho/do/projeto --format json
-vulnradar scan . --no-history   # só os arquivos atuais
-vulnradar scan . --no-deps      # sem consultar o OSV.dev
+pentefino scan .
+pentefino scan caminho/do/projeto --format json
+pentefino scan . --no-history   # só os arquivos atuais
+pentefino scan . --no-deps      # sem consultar o OSV.dev
 ```
 
 | Código de saída | Significado |
@@ -47,7 +47,7 @@ revogue a chave no provedor e gere outra.
 
 ## Dependências vulneráveis
 
-O VulnRadar lê `requirements*.txt`, `pyproject.toml`, `package.json`, `package-lock.json` e
+O PenteFino lê `requirements*.txt`, `pyproject.toml`, `package.json`, `package-lock.json` e
 `npm-shrinkwrap.json` e consulta o [OSV.dev](https://osv.dev/). Cada pacote vulnerável aparece uma
 vez, com todas as falhas dele, a gravidade da pior e a versão para a qual atualizar. Essa versão
 também é consultada, para não indicar uma que tenha outras falhas conhecidas.
@@ -59,38 +59,38 @@ ficaram de fora. Com um `package-lock.json` ao lado, ele vale no lugar do `packa
 pacotes internos da sua empresa, se houver. Nenhum código é enviado. Use `--no-deps` para não
 consultar.
 
-As respostas ficam em cache por 24 horas, em `%LOCALAPPDATA%\vulnradar` no Windows ou
-`~/.cache/vulnradar` nos demais. `VULNRADAR_CACHE_DIR` muda o lugar.
+As respostas ficam em cache por 24 horas, em `%LOCALAPPDATA%\pentefino` no Windows ou
+`~/.cache/pentefino` nos demais. `PENTEFINO_CACHE_DIR` muda o lugar.
 
 ## Segredos sem formato conhecido
 
-Além das chaves de cada provedor, o VulnRadar aponta valores atribuídos a nomes como `password`,
+Além das chaves de cada provedor, o PenteFino aponta valores atribuídos a nomes como `password`,
 `senha`, `secret`, `token` e `api_key`, quando o valor parece real: pelo menos 8 caracteres, sem
 espaços, com algum dígito ou símbolo e [entropia](https://pt.wikipedia.org/wiki/Entropia_da_informa%C3%A7%C3%A3o)
 de 3 bits ou mais. Sem aspas, só em arquivos de configuração (`.env`, `.ini`, `.yaml` e afins).
 
 Por ser um palpite, a gravidade é alta, e não crítica: não muda o código de saída. O relatório não
 mostra nenhum caractere do valor, e o `id` desses achados vem do arquivo e do nome, não do valor,
-para que o `.vulnradarignore` não permita adivinhar uma senha. Por isso, ignorar um deles ignora
+para que o `.pentefinoignore` não permita adivinhar uma senha. Por isso, ignorar um deles ignora
 também um valor novo com o mesmo nome, no mesmo arquivo.
 
 Ficam de fora senhas só com letras, frases com espaços e senhas dentro de URLs de conexão.
 
 ## Histórico do Git
 
-Em um repositório Git, o VulnRadar também procura em todas as versões já commitadas, em todos os
+Em um repositório Git, o PenteFino também procura em todas as versões já commitadas, em todos os
 branches e tags. Cada segredo aparece uma vez, com o commit em que entrou; os que já saíram dos
 arquivos atuais são marcados como "só no histórico".
 
 Um segredo já revogado continua no histórico e continua sendo apontado. Depois de revogar, coloque o
-`id` dele no `.vulnradarignore`.
+`id` dele no `.pentefinoignore`.
 
 Em clones rasos (o padrão do GitHub Actions) só parte do histórico está disponível, e o relatório
 avisa. No Actions, use `fetch-depth: 0` no `actions/checkout`.
 
 ## Ignorando falsos positivos
 
-Crie um arquivo `.vulnradarignore` na pasta analisada:
+Crie um arquivo `.pentefinoignore` na pasta analisada:
 
 ```gitignore
 # caminhos, com a mesma sintaxe do .gitignore
@@ -133,7 +133,7 @@ pip install -e ".[dev]"
 ruff check .
 ruff format --check .
 mypy
-pytest --cov=vulnradar
+pytest --cov=pentefino
 ```
 
 Os testes usam segredos falsos montados em tempo de execução (`tests/fake_secrets.py`). Não coloque

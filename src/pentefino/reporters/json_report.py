@@ -2,7 +2,7 @@
 
 import json
 
-from vulnradar.core.models import ScanResult
+from pentefino.core.models import ScanResult
 
 
 def render(result: ScanResult) -> str:

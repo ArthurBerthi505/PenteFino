@@ -6,10 +6,10 @@ from fake_secrets import FAKE
 from git_helpers import commit, git
 from typer.testing import CliRunner
 
-from vulnradar.cli import app
-from vulnradar.core import engine
-from vulnradar.core.ignore import IGNORE_FILE
-from vulnradar.core.models import ScanResult
+from pentefino.cli import app
+from pentefino.core import engine
+from pentefino.core.ignore import IGNORE_FILE
+from pentefino.core.models import ScanResult
 
 TOKEN = FAKE["github_token"]
 STRIPE = FAKE["stripe_live_key"]
@@ -152,7 +152,7 @@ def test_cli_shows_the_id_and_exits_zero_once_ignored(tmp_path: Path) -> None:
     everything = runner.invoke(app, ["scan", str(tmp_path), "--no-ignore", "-f", "json"])
 
     assert (first.exit_code, second.exit_code, everything.exit_code) == (1, 0, 1)
-    assert "Nenhum achado fora do .vulnradarignore." in second.output
-    assert "1 achado ignorado pelo .vulnradarignore" in second.output
+    assert "Nenhum achado fora do .pentefinoignore." in second.output
+    assert "1 achado ignorado pelo .pentefinoignore" in second.output
     [finding] = json.loads(everything.output)["findings"]
     assert f"id:{finding['id']}" == code

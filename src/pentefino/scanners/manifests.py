@@ -15,7 +15,7 @@ from typing import Any
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 
-from vulnradar.core.osv import Package
+from pentefino.core.osv import Package
 
 NPM_LOCK_NAMES = frozenset({"package-lock.json", "npm-shrinkwrap.json"})
 _NPM_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")

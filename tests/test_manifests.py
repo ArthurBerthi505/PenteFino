@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from vulnradar.scanners.manifests import parse_manifest
+from pentefino.scanners.manifests import parse_manifest
 
 
 def found(path: str, content: str) -> tuple[list[tuple[str, str, int]], int]:

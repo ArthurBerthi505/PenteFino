@@ -2,7 +2,7 @@
 
 import math
 
-from vulnradar.core.models import Severity
+from pentefino.core.models import Severity
 
 _WEIGHTS = {
     "AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2},
